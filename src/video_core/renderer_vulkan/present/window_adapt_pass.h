@@ -9,9 +9,11 @@
 #include <array>
 #include <cstdint>
 #include <list>
+#include <optional>
 
 #include "common/math_util.h"
 #include "common/overlay_panels.h"
+#include "video_core/renderer_vulkan/present/fill_blur.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 namespace Layout {
@@ -80,6 +82,16 @@ private:
     vk::ShaderModule fill_fragment_shader;
     vk::PipelineLayout fill_pipeline_layout;
     vk::Pipeline fill_pipeline;
+
+    // The blur pipeline behind the Ambient / Blur Fill modes (downsample +
+    // temporal smoothing), created on first use. The fill shader samples its
+    // output through descriptor set 1; sets are kept per swapchain image so
+    // an update never races a frame still on the GPU.
+    std::optional<FillBlur> fill_blur;
+    vk::DescriptorSetLayout fill_blur_set_layout;
+    vk::DescriptorPool fill_blur_pool;
+    vk::DescriptorSets fill_blur_sets;
+    bool fill_history_live = false;
 
     // The overlay panels (common/overlay_panels.h): a straight-alpha quad each, composited on
     // top of the layers, for both the accelerated and the unaccelerated present paths.

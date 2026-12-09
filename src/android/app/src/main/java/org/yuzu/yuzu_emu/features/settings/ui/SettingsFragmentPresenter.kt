@@ -128,9 +128,13 @@ class SettingsFragmentPresenter(
         }
     }
 
-    private fun isBackgroundFillEnabled(): Boolean {
+    private fun getBackgroundFillMode(): Int {
         val needsGlobal = getNeedsGlobalForKey(IntSetting.RENDERER_BACKGROUND_FILL.key)
-        return IntSetting.RENDERER_BACKGROUND_FILL.getInt(needsGlobal) != 0
+        return IntSetting.RENDERER_BACKGROUND_FILL.getInt(needsGlobal)
+    }
+
+    private fun isBackgroundFillEnabled(): Boolean {
+        return getBackgroundFillMode() != 0
     }
 
     private fun isSharpnessScalingFilterSelected(): Boolean {
@@ -580,10 +584,18 @@ class SettingsFragmentPresenter(
             add(IntSetting.RENDERER_ASPECT_RATIO.key)
             add(IntSetting.RENDERER_BACKGROUND_FILL.key)
             if (isBackgroundFillEnabled()) {
-                add(IntSetting.BACKGROUND_FILL_BLUR.key)
+                val fillMode = getBackgroundFillMode()
+                if (fillMode in 1..2) {
+                    add(IntSetting.BACKGROUND_FILL_BLUR.key)
+                }
                 add(IntSetting.BACKGROUND_FILL_BRIGHTNESS.key)
                 add(IntSetting.BACKGROUND_FILL_SATURATION.key)
-                add(IntSetting.BACKGROUND_FILL_SEAM_BLEND.key)
+                if (fillMode in 1..4) {
+                    add(IntSetting.BACKGROUND_FILL_SEAM_BLEND.key)
+                }
+                if (fillMode in 1..2) {
+                    add(IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING.key)
+                }
                 add(IntSetting.BACKGROUND_FILL_EDGE_FADE.key)
                 add(IntSetting.BACKGROUND_FILL_OPACITY.key)
             }

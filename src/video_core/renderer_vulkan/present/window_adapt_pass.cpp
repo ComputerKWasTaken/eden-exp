@@ -100,6 +100,9 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         case Settings::BackgroundFill::AdaptiveColour:
             fill_brightness = 0.50f;
             break;
+        case Settings::BackgroundFill::Gradient:
+            fill_brightness = 1.0f;
+            break;
         case Settings::BackgroundFill::Off:
             break;
         }
@@ -147,12 +150,54 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         layer_it++;
     }
 
+    VkDescriptorSet fill_blur_set{};
     if (draw_fill) {
         // Layer 0's crop, now that ConfigureDraw has settled it: the fill
         // samples the same image, whose emulated content may occupy only a
         // sub-rect of the texture.
         const auto& crop = layers.front().GetCropRect();
         fill_push.crop_rect = {crop.left, crop.top, crop.right, crop.bottom};
+
+        // The blur pipeline serves the living modes (Ambient, Blur Fill).
+        // Other modes leave set 1 pointing at layer 0's image, unsampled.
+        VkImageView blur_view = layers.front().GetPresentImageView();
+        const bool use_blur_pipeline = fill_mode == Settings::BackgroundFill::Ambient ||
+                                       fill_mode == Settings::BackgroundFill::BlurFill;
+        if (use_blur_pipeline) {
+            if (!fill_blur) {
+                fill_blur.emplace(device, memory_allocator);
+            }
+            if (!fill_history_live) {
+                fill_blur->InvalidateHistory();
+            }
+            const VkExtent2D content_extent{
+                .width = static_cast<u32>(layout.screen.right - layout.screen.left),
+                .height = static_cast<u32>(layout.screen.bottom - layout.screen.top),
+            };
+            const f32 blur_strength =
+                static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f;
+            const f32 radius = (fill_mode == Settings::BackgroundFill::Ambient ? 64.0f : 24.0f) *
+                               blur_strength;
+            const f32 smoothing =
+                static_cast<f32>(Settings::values.background_fill_motion_smoothing.GetValue()) /
+                100.0f;
+            const f32 alpha = 1.0f - 0.92f * smoothing;
+            blur_view = fill_blur->Draw(device, scheduler, image_index,
+                                        layers.front().GetPresentImage(),
+                                        layers.front().GetPresentImageView(), content_extent,
+                                        crop, radius, alpha);
+            fill_push.params[3] = 1.0f;
+            fill_history_live = true;
+        } else {
+            fill_history_live = false;
+        }
+        fill_blur_set = fill_blur_sets[image_index % fill_blur_sets.size()];
+        std::vector<VkDescriptorImageInfo> image_infos;
+        const std::vector updates{CreateWriteDescriptorSet(image_infos, *sampler, blur_view,
+                                                          fill_blur_set, 0)};
+        device.GetLogical().UpdateDescriptorSets(updates, {});
+    } else {
+        fill_history_live = false;
     }
 
     // The overlay panels (see common/overlay_panels.h): one more quad each, straight-alpha,
@@ -307,7 +352,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_pipeline);
             cmdbuf.PushConstants(fill_graphics_layout, VK_SHADER_STAGE_FRAGMENT_BIT, fill_push);
             cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_layout, 0,
-                                      descriptor_sets[0], {});
+                                      std::array{descriptor_sets[0], fill_blur_set}, {});
             cmdbuf.Draw(4, 1, 0, 0);
         }
 
@@ -379,18 +424,26 @@ void WindowAdaptPass::CreateFillPipeline(const Device& device) {
     fill_vertex_shader = BuildShader(device, PRESENT_FILL_VERT_SPV);
     fill_fragment_shader = BuildShader(device, PRESENT_FILL_FRAG_SPV);
 
+    // Set 1 is the blur pipeline's output, bound alongside layer 0's set 0.
+    fill_blur_set_layout = CreateWrappedDescriptorSetLayout(
+        device, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
+    fill_blur_pool = CreateWrappedDescriptorPool(device, 8, 8);
+    const std::vector blur_layouts(8, *fill_blur_set_layout);
+    fill_blur_sets = CreateWrappedDescriptorSets(fill_blur_pool, blur_layouts);
+
     const VkPushConstantRange range{
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
         .offset = 0,
         .size = sizeof(FillPushConstants),
     };
 
+    const std::array set_layouts{*descriptor_set_layout, *fill_blur_set_layout};
     fill_pipeline_layout = device.GetLogical().CreatePipelineLayout(VkPipelineLayoutCreateInfo{
         .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
         .pNext = nullptr,
         .flags = 0,
-        .setLayoutCount = 1,
-        .pSetLayouts = descriptor_set_layout.address(),
+        .setLayoutCount = static_cast<u32>(set_layouts.size()),
+        .pSetLayouts = set_layouts.data(),
         .pushConstantRangeCount = 1,
         .pPushConstantRanges = &range,
     });

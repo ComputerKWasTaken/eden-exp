@@ -68,6 +68,16 @@ public:
         return crop_rect;
     }
 
+    // The image and view the most recent ConfigureDraw settled on (after any
+    // anti-alias / upscaling passes). The background fill's blur pipeline
+    // samples this same image.
+    VkImage GetPresentImage() const {
+        return present_image;
+    }
+    VkImageView GetPresentImageView() const {
+        return present_image_view;
+    }
+
 private:
     void CreateDescriptorPool(const Device& device);
     void CreateDescriptorSets(const Device& device, VkDescriptorSetLayout layout);
@@ -116,6 +126,8 @@ private:
 #endif
     std::vector<u64> resource_ticks{};
     Common::Rectangle<f32> crop_rect{0.0f, 0.0f, 1.0f, 1.0f};
+    VkImage present_image{};
+    VkImageView present_image_view{};
 };
 
 } // namespace Vulkan

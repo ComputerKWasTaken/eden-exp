@@ -151,6 +151,8 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
     // Remember the final crop (post FSR/SGSR reset) for the background fill
     // pass, which samples this same image in WindowAdaptPass::Draw.
     this->crop_rect = crop_rect;
+    present_image = source_image;
+    present_image_view = source_image_view;
 
     SetMatrixData(device, *out_push_constants, layout);
     SetVertexData(device, *out_push_constants, layout, crop_rect);

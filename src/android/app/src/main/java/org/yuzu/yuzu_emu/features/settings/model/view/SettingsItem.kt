@@ -767,6 +767,16 @@ abstract class SettingsItem(
             )
             put(
                 SliderSetting(
+                    IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING,
+                    titleId = R.string.background_fill_motion_smoothing,
+                    descriptionId = R.string.background_fill_motion_smoothing_description,
+                    min = 0,
+                    max = 100,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
                     IntSetting.BACKGROUND_FILL_EDGE_FADE,
                     titleId = R.string.background_fill_edge_fade,
                     descriptionId = R.string.background_fill_edge_fade_description,

@@ -687,6 +687,8 @@
     <string name="background_fill_saturation_description">Colour intensity of the background fill</string>
     <string name="background_fill_seam_blend">Fill seam blend</string>
     <string name="background_fill_seam_blend_description">How far into the margins the fill crossfades from the game image\'s edge</string>
+    <string name="background_fill_motion_smoothing">Motion smoothing</string>
+    <string name="background_fill_motion_smoothing_description">How much the fill lags behind the game image; higher is calmer</string>
     <string name="background_fill_edge_fade">Fill edge fade</string>
     <string name="background_fill_edge_fade_description">How much the fill darkens toward the edge of the screen</string>
     <string name="background_fill_opacity">Fill opacity</string>
@@ -697,6 +699,7 @@
     <string name="background_fill_mirror">Mirror</string>
     <string name="background_fill_edge_stretch">Edge stretch</string>
     <string name="background_fill_adaptive_colour">Adaptive colour</string>
+    <string name="background_fill_gradient">Gradient</string>
     <string name="vertical_alignment">Vertical alignment</string>
     <string name="picture_in_picture">Picture in Picture</string>
     <string name="picture_in_picture_description">Minimize window when placed in the background</string>

@@ -6,7 +6,13 @@
 layout (location = 0) in vec2 frag_tex_coord;
 layout (location = 0) out vec4 color;
 
-layout (binding = 0) uniform sampler2D color_texture;
+layout (set = 0, binding = 0) uniform sampler2D color_texture;
+
+// The blur pipeline's output (FillBlur): the emulated image downsampled,
+// blurred and temporally smoothed, in game space — (0, 0) is the emulated
+// image's top-left, (1, 1) its bottom-right, with no crop to apply. Only
+// sampled when params.w is 1 (Ambient / Blur Fill with the pipeline live).
+layout (set = 1, binding = 0) uniform sampler2D blur_texture;
 
 // Background fill parameters, pushed per frame by WindowAdaptPass. This is a
 // fragment-stage block of its own: the vertex PresentPushConstants used by the
@@ -18,8 +24,9 @@ layout (binding = 0) uniform sampler2D color_texture;
 //               framebuffer can sit inside a larger texture; the layer quad
 //               applies this crop and the fill must apply it too, or it
 //               samples the stale/uninitialised surround.
-//   params:     x = mode (Settings::BackgroundFill value, 1..5 here),
-//               y = per-mode brightness, z = per-mode saturation, w = unused.
+//   params:     x = mode (Settings::BackgroundFill value, 1..6 here),
+//               y = per-mode brightness, z = per-mode saturation,
+//               w = 1 when blur_texture holds a live blur-pipeline result.
 //   tuning:     user tuning as plain multipliers: x = blur strength,
 //               y = brightness, z = saturation, w = seam blend width as a
 //               fraction of the margin's size (0 = hard seam).
@@ -47,6 +54,7 @@ const int MODE_BLUR_FILL = 2;
 const int MODE_MIRROR = 3;
 const int MODE_EDGE_STRETCH = 4;
 const int MODE_ADAPTIVE_COLOUR = 5;
+const int MODE_GRADIENT = 6;
 
 // Mirrored-repeat: fold a coordinate into [0, 1] as a triangle wave, so the
 // image reflects at its edges instead of wrapping or clamping.
@@ -112,33 +120,9 @@ void main() {
         return;
     }
 
-    int mode = int(params.x + 0.5);
-    vec3 fill;
-    if (mode == MODE_MIRROR) {
-        fill = BlurSample(source_uv, 3.0).rgb;
-    } else if (mode == MODE_EDGE_STRETCH) {
-        fill = BlurSample(clamp(source_uv, 0.0, 1.0), 1.5).rgb;
-    } else if (mode == MODE_BLUR_FILL) {
-        fill = BlurSample(source_uv, 24.0).rgb;
-    } else if (mode == MODE_AMBIENT) {
-        // TODO(phase 2): sample a persistent, temporally smoothed history
-        // texture here (history = mix(history, frame, ~0.07) per frame) so
-        // the glow lags the scene like YouTube's Ambient Mode. V1 is
-        // spatial-only: a much heavier blur, dimmed and desaturated via the
-        // per-mode saturation in params.z.
-        fill = BlurSample(source_uv, 64.0).rgb;
-    } else if (mode == MODE_ADAPTIVE_COLOUR) {
-        // V1 approximation: average the nearest edge strip rather than a
-        // whole-frame average, so each margin follows its own side.
-        bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
-        fill = EdgeStripAverage(source_uv, !side_margin).rgb;
-    } else {
-        fill = SampleGame(MirrorRepeat(source_uv)).rgb;
-    }
-
     // Distance from the seam into the margin, as a fraction of that
     // margin's size: 0 at the emulated image's edge, 1 at the window edge.
-    // Drives both the seam blend and the edge fade.
+    // Drives the seam blend, the edge fade, and the Gradient mode's reach.
     float d = 1.0;
     if (uv.x < inner_rect.x) {
         d = min(d, (inner_rect.x - uv.x) / max(inner_rect.x, 1e-5));
@@ -151,6 +135,49 @@ void main() {
     }
     if (uv.y > inner_rect.w) {
         d = min(d, (uv.y - inner_rect.w) / max(1.0 - inner_rect.w, 1e-5));
+    }
+
+    int mode = int(params.x + 0.5);
+    vec3 fill;
+    if (mode == MODE_MIRROR) {
+        fill = BlurSample(source_uv, 3.0).rgb;
+    } else if (mode == MODE_EDGE_STRETCH) {
+        fill = BlurSample(clamp(source_uv, 0.0, 1.0), 1.5).rgb;
+    } else if (mode == MODE_BLUR_FILL || mode == MODE_AMBIENT) {
+        // The blur pipeline (downsample + gaussian + temporal smoothing)
+        // replaces the single-pass 13-tap blur for these modes: same
+        // mirrored extension past the edges, one bilinear sample. The
+        // in-shader blur remains as a fallback if the pipeline is down.
+        if (params.w > 0.5) {
+            fill = texture(blur_texture, MirrorRepeat(source_uv)).rgb;
+        } else if (mode == MODE_AMBIENT) {
+            fill = BlurSample(source_uv, 64.0).rgb;
+        } else {
+            fill = BlurSample(source_uv, 24.0).rgb;
+        }
+    } else if (mode == MODE_ADAPTIVE_COLOUR) {
+        // V1 approximation: average the nearest edge strip rather than a
+        // whole-frame average, so each margin follows its own side.
+        bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
+        fill = EdgeStripAverage(source_uv, !side_margin).rgb;
+    } else if (mode == MODE_GRADIENT) {
+        // Static alternative: the nearest edge strip's colour, fading to
+        // the background colour across the margin. No image content, so
+        // nothing in the margin can move. The edge fade slider is the
+        // gradient's reach; the generic seam blend / edge fade below are
+        // skipped for this mode (the fade here is the whole effect), so
+        // this branch applies its own colour treatment and returns.
+        bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
+        vec3 edge_colour = EdgeStripAverage(source_uv, !side_margin).rgb;
+        edge_colour = ApplySaturation(edge_colour, params.z * tuning.z);
+        edge_colour *= params.y * tuning.y;
+        float reach = max(tuning2.x, 0.05);
+        float f = pow(clamp(1.0 - d / reach, 0.0, 1.0), 1.6);
+        fill = mix(bg_color.rgb, edge_colour, f);
+        color = vec4(mix(bg_color.rgb, fill, tuning2.y), 1.0);
+        return;
+    } else {
+        fill = SampleGame(MirrorRepeat(source_uv)).rgb;
     }
 
     // Seam blend: right at the emulated image's edge, crossfade from the

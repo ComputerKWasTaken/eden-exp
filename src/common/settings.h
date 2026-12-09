@@ -521,6 +521,19 @@ struct Values {
                                                              Specialization::Percentage,
                                                          true,
                                                          true};
+    // Temporal smoothing for the living fill modes (Ambient, Blur Fill):
+    // how strongly the fill's history texture resists the current frame.
+    // 0 = the fill tracks the game instantly, 100 = it barely moves.
+    SwitchableSetting<int, true> background_fill_motion_smoothing{linkage,
+                                                                  60,
+                                                                  0,
+                                                                  100,
+                                                                  "background_fill_motion_smoothing",
+                                                                  Category::Renderer,
+                                                                  Specialization::Scalar |
+                                                                      Specialization::Percentage,
+                                                                  true,
+                                                                  true};
 
     SwitchableSetting<AntiAliasing> anti_aliasing{linkage,
                                                   AntiAliasing::None,
