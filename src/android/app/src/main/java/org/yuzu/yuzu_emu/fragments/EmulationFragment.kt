@@ -1353,6 +1353,69 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 R.array.rendererAntiAliasingValues
             )
 
+            quickSettings.addDivider(container)
+
+            quickSettings.addIntSetting(
+                R.string.renderer_background_fill,
+                container,
+                IntSetting.RENDERER_BACKGROUND_FILL,
+                R.array.rendererBackgroundFillNames,
+                R.array.rendererBackgroundFillValues
+            ) {
+                addQuickSettings()
+            }
+
+            if (IntSetting.RENDERER_BACKGROUND_FILL.getInt() != 0) {
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_blur,
+                    container,
+                    IntSetting.BACKGROUND_FILL_BLUR,
+                    minValue = 25,
+                    maxValue = 400,
+                    units = "%"
+                )
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_brightness,
+                    container,
+                    IntSetting.BACKGROUND_FILL_BRIGHTNESS,
+                    minValue = 0,
+                    maxValue = 200,
+                    units = "%"
+                )
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_saturation,
+                    container,
+                    IntSetting.BACKGROUND_FILL_SATURATION,
+                    minValue = 0,
+                    maxValue = 200,
+                    units = "%"
+                )
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_seam_blend,
+                    container,
+                    IntSetting.BACKGROUND_FILL_SEAM_BLEND,
+                    minValue = 0,
+                    maxValue = 100,
+                    units = "%"
+                )
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_edge_fade,
+                    container,
+                    IntSetting.BACKGROUND_FILL_EDGE_FADE,
+                    minValue = 0,
+                    maxValue = 100,
+                    units = "%"
+                )
+                quickSettings.addSliderSetting(
+                    R.string.background_fill_opacity,
+                    container,
+                    IntSetting.BACKGROUND_FILL_OPACITY,
+                    minValue = 0,
+                    maxValue = 100,
+                    units = "%"
+                )
+            }
+
             quickSettings.addPostProcessing(container) {
                 addQuickSettings()
             }
