@@ -52,6 +52,7 @@ private:
     void CreateVertexShader(const Device& device);
     void CreateRenderPass(const Device& device, VkFormat frame_format);
     void CreatePipelines(const Device& device);
+    void CreateFillPipeline(const Device& device);
 
     MemoryAllocator& memory_allocator;
 
@@ -70,6 +71,15 @@ private:
     vk::ShaderModule overlay_shader;
     vk::Sampler overlay_sampler;
     vk::Pipeline overlay_pipeline;
+
+    // The background fill's own pipeline and layout (present_fill shaders): drawn under
+    // the layers to fill the pillarbox/letterbox margins. It cannot share the present
+    // pipeline layout: PresentPushConstants already uses the full 128-byte push constant
+    // minimum, so the fill gets a small fragment-stage block of its own instead.
+    vk::ShaderModule fill_vertex_shader;
+    vk::ShaderModule fill_fragment_shader;
+    vk::PipelineLayout fill_pipeline_layout;
+    vk::Pipeline fill_pipeline;
 
     // The overlay panels (common/overlay_panels.h): a straight-alpha quad each, composited on
     // top of the layers, for both the accelerated and the unaccelerated present paths.
