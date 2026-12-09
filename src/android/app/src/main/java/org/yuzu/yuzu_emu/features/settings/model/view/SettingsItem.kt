@@ -726,6 +726,66 @@ abstract class SettingsItem(
                 )
             )
             put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_BLUR,
+                    titleId = R.string.background_fill_blur,
+                    descriptionId = R.string.background_fill_blur_description,
+                    min = 25,
+                    max = 400,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_BRIGHTNESS,
+                    titleId = R.string.background_fill_brightness,
+                    descriptionId = R.string.background_fill_brightness_description,
+                    min = 0,
+                    max = 200,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_SATURATION,
+                    titleId = R.string.background_fill_saturation,
+                    descriptionId = R.string.background_fill_saturation_description,
+                    min = 0,
+                    max = 200,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_SEAM_BLEND,
+                    titleId = R.string.background_fill_seam_blend,
+                    descriptionId = R.string.background_fill_seam_blend_description,
+                    min = 0,
+                    max = 100,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_EDGE_FADE,
+                    titleId = R.string.background_fill_edge_fade,
+                    descriptionId = R.string.background_fill_edge_fade_description,
+                    min = 0,
+                    max = 100,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
+                    IntSetting.BACKGROUND_FILL_OPACITY,
+                    titleId = R.string.background_fill_opacity,
+                    descriptionId = R.string.background_fill_opacity_description,
+                    min = 0,
+                    max = 100,
+                    units = "%"
+                )
+            )
+            put(
                 SingleChoiceSetting(
                     IntSetting.VERTICAL_ALIGNMENT,
                     titleId = R.string.vertical_alignment,
