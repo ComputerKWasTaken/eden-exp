@@ -52,6 +52,36 @@ jobs:
           restore-keys: |
             eden-android-${{ runner.os }}-
 
+      - name: Point Gradle at the Google-hosted Maven Central mirror
+        # repo.maven.apache.org rate-limits (HTTP 429) the shared GitHub
+        # runner IPs; Google's full mirror of Maven Central does not.
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-mirror.gradle" << 'GRADLE_EOF'
+          import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+          def MIRROR = 'https://maven-central.storage-download.googleapis.com/maven2'
+
+          def rewrite = { repos ->
+              repos.withType(MavenArtifactRepository).configureEach { repo ->
+                  def u = repo.url.toString()
+                  if (u.contains('repo.maven.apache.org') || u.contains('repo1.maven.org') || u.contains('repo.maven-central.storage-download.googleapis.com')) {
+                      repo.url = MIRROR
+                  }
+              }
+          }
+
+          settingsEvaluated { settings ->
+              rewrite(settings.pluginManagement.repositories)
+              try { rewrite(settings.dependencyResolutionManagement.repositories) } catch (Exception ignored) {}
+          }
+
+          allprojects {
+              rewrite(repositories)
+              rewrite(buildscript.repositories)
+          }
+          GRADLE_EOF
+
       - name: Build APK (standard / Mainline, Release)
         env:
           CCACHE: 'false'
