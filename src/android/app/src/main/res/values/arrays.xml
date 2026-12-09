@@ -263,6 +263,24 @@
         <item>4</item>
     </integer-array>
 
+    <string-array name="rendererBackgroundFillNames">
+        <item>@string/background_fill_off</item>
+        <item>@string/background_fill_ambient</item>
+        <item>@string/background_fill_blur</item>
+        <item>@string/background_fill_mirror</item>
+        <item>@string/background_fill_edge_stretch</item>
+        <item>@string/background_fill_adaptive_colour</item>
+    </string-array>
+
+    <integer-array name="rendererBackgroundFillValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </integer-array>
+
     <string-array name="rendererScalingFilterNames">
         <item>@string/scaling_filter_nearest_neighbor</item>
         <item>@string/scaling_filter_bilinear</item>

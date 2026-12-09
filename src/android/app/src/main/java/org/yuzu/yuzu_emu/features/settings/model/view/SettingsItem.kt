@@ -719,6 +719,14 @@ abstract class SettingsItem(
             )
             put(
                 SingleChoiceSetting(
+                    IntSetting.RENDERER_BACKGROUND_FILL,
+                    titleId = R.string.renderer_background_fill,
+                    choicesId = R.array.rendererBackgroundFillNames,
+                    valuesId = R.array.rendererBackgroundFillValues
+                )
+            )
+            put(
+                SingleChoiceSetting(
                     IntSetting.VERTICAL_ALIGNMENT,
                     titleId = R.string.vertical_alignment,
                     descriptionId = 0,

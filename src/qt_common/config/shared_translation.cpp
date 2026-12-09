@@ -202,6 +202,10 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
            tr("Stretches the renderer to fit the specified aspect ratio.\nMost games only support "
               "16:9, so modifications are required to get other ratios.\nAlso controls the "
               "aspect ratio of captured screenshots."));
+    INSERT(Settings, background_fill, tr("Background Fill:"),
+           tr("Fills the bars left around the game image when the window is wider or taller "
+              "than the selected aspect ratio, using the game's own frame.\nOff keeps the "
+              "plain background colour."));
     INSERT(Settings, use_disk_shader_cache, tr("Use persistent pipeline cache"),
            tr("Allows saving shaders to storage for faster loading on following game "
               "boots.\nDisabling it is only intended for debugging."));

@@ -5,7 +5,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/frontend/framebuffer_layout.h"
+#include "common/settings.h"
 #include "video_core/framebuffer_config.h"
+#include "video_core/host_shaders/present_fill_frag_spv.h"
+#include "video_core/host_shaders/present_fill_vert_spv.h"
 #include "video_core/host_shaders/vulkan_present_frag_spv.h"
 #include "video_core/host_shaders/vulkan_present_vert_spv.h"
 #include "video_core/renderer_vulkan/present/layer.h"
@@ -41,6 +44,7 @@ WindowAdaptPass::WindowAdaptPass(const Device& device, MemoryAllocator& memory_a
     overlay_sampler = CreateNearestNeighborSampler(device);
     overlay_pipeline = CreateWrappedCoverageBlendingPipeline(
         device, render_pass, pipeline_layout, std::tie(vertex_shader, overlay_shader));
+    CreateFillPipeline(device);
 }
 
 WindowAdaptPass::~WindowAdaptPass() = default;
@@ -63,6 +67,53 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     std::vector<PresentPushConstants> push_constants(layer_count);
     std::vector<VkDescriptorSet> descriptor_sets(layer_count);
     std::vector<VkPipeline> graphics_pipelines(layer_count);
+
+    // Background fill (Settings::BackgroundFill): if a mode is selected and the
+    // layout leaves a margin on any side, one fullscreen quad sampling layer 0
+    // is drawn under the layers. Read per frame, so changing the setting needs
+    // no pass recreation. Brightness/desaturation per mode live here; the
+    // sampling maths lives in present_fill.frag.
+    const auto fill_mode = Settings::values.background_fill.GetValue();
+    const bool has_margin = layout.screen.left > 0 || layout.screen.top > 0 ||
+                            layout.screen.right < layout.width ||
+                            layout.screen.bottom < layout.height;
+    const bool draw_fill =
+        fill_mode != Settings::BackgroundFill::Off && layer_count > 0 && has_margin;
+    FillPushConstants fill_push{};
+    {
+        f32 fill_brightness = 1.0f;
+        f32 fill_desaturation = 0.0f;
+        switch (fill_mode) {
+        case Settings::BackgroundFill::Ambient:
+            fill_brightness = 0.40f;
+            fill_desaturation = 0.15f;
+            break;
+        case Settings::BackgroundFill::BlurFill:
+            fill_brightness = 0.60f;
+            break;
+        case Settings::BackgroundFill::Mirror:
+            fill_brightness = 0.85f;
+            break;
+        case Settings::BackgroundFill::EdgeStretch:
+            fill_brightness = 0.90f;
+            break;
+        case Settings::BackgroundFill::AdaptiveColour:
+            fill_brightness = 0.50f;
+            break;
+        case Settings::BackgroundFill::Off:
+            break;
+        }
+        const f32 inv_width = 1.0f / static_cast<f32>(layout.width);
+        const f32 inv_height = 1.0f / static_cast<f32>(layout.height);
+        fill_push.inner_rect = {static_cast<f32>(layout.screen.left) * inv_width,
+                                static_cast<f32>(layout.screen.top) * inv_height,
+                                static_cast<f32>(layout.screen.right) * inv_width,
+                                static_cast<f32>(layout.screen.bottom) * inv_height};
+        fill_push.params = {static_cast<f32>(static_cast<u32>(fill_mode)), fill_brightness,
+                            fill_desaturation, 0.0f};
+    }
+    const VkPipelineLayout fill_graphics_layout{*fill_pipeline_layout};
+    const VkPipeline fill_graphics_pipeline{*fill_pipeline};
 
     auto layer_it = layers.begin();
     for (size_t i = 0; i < layer_count; i++) {
@@ -232,6 +283,14 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
         cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
 
+        if (draw_fill) {
+            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_pipeline);
+            cmdbuf.PushConstants(fill_graphics_layout, VK_SHADER_STAGE_FRAGMENT_BIT, fill_push);
+            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_layout, 0,
+                                      descriptor_sets[0], {});
+            cmdbuf.Draw(4, 1, 0, 0);
+        }
+
         for (size_t i = 0; i < layer_count; i++) {
             cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[i]);
             cmdbuf.PushConstants(graphics_pipeline_layout, VK_SHADER_STAGE_VERTEX_BIT,
@@ -294,6 +353,29 @@ void WindowAdaptPass::CreateVertexShader(const Device& device) {
 
 void WindowAdaptPass::CreateRenderPass(const Device& device, VkFormat frame_format) {
     render_pass = CreateWrappedRenderPass(device, frame_format, VK_IMAGE_LAYOUT_UNDEFINED);
+}
+
+void WindowAdaptPass::CreateFillPipeline(const Device& device) {
+    fill_vertex_shader = BuildShader(device, PRESENT_FILL_VERT_SPV);
+    fill_fragment_shader = BuildShader(device, PRESENT_FILL_FRAG_SPV);
+
+    const VkPushConstantRange range{
+        .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+        .offset = 0,
+        .size = sizeof(FillPushConstants),
+    };
+
+    fill_pipeline_layout = device.GetLogical().CreatePipelineLayout(VkPipelineLayoutCreateInfo{
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = 0,
+        .setLayoutCount = 1,
+        .pSetLayouts = descriptor_set_layout.address(),
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &range,
+    });
+    fill_pipeline = CreateWrappedPipeline(device, render_pass, fill_pipeline_layout,
+                                          std::tie(fill_vertex_shader, fill_fragment_shader));
 }
 
 void WindowAdaptPass::CreatePipelines(const Device& device) {

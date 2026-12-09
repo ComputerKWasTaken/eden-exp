@@ -64,6 +64,7 @@ SETTING(u16, false);
 SWITCHABLE(AnisotropyMode, true);
 SWITCHABLE(AntiAliasing, false);
 SWITCHABLE(AspectRatio, true);
+SWITCHABLE(BackgroundFill, true);
 SWITCHABLE(AstcDecodeMode, true);
 SWITCHABLE(AstcRecompression, true);
 SWITCHABLE(AudioMode, true);
@@ -446,6 +447,14 @@ struct Values {
                                                       Specialization::Default,
                                                       true,
                                                       true};
+
+    SwitchableSetting<BackgroundFill, true> background_fill{linkage,
+                                                            BackgroundFill::Off,
+                                                            "background_fill",
+                                                            Category::Renderer,
+                                                            Specialization::Default,
+                                                            true,
+                                                            true};
 
     SwitchableSetting<AntiAliasing> anti_aliasing{linkage,
                                                   AntiAliasing::None,

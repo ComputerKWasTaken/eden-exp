@@ -54,6 +54,8 @@ set(SHADER_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/pitch_unswizzle.comp
     ${CMAKE_CURRENT_SOURCE_DIR}/present_area.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_bicubic.frag
+    ${CMAKE_CURRENT_SOURCE_DIR}/present_fill.frag
+    ${CMAKE_CURRENT_SOURCE_DIR}/present_fill.vert
     ${CMAKE_CURRENT_SOURCE_DIR}/present_zero_tangent.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_bspline.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_mitchell.frag
