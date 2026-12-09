@@ -29,6 +29,12 @@ enum class IntSetting(override val key: String) : AbstractIntSetting {
     RENDERER_SCREEN_LAYOUT("screen_layout"),
     RENDERER_ASPECT_RATIO("aspect_ratio"),
     RENDERER_BACKGROUND_FILL("background_fill"),
+    BACKGROUND_FILL_BLUR("background_fill_blur"),
+    BACKGROUND_FILL_BRIGHTNESS("background_fill_brightness"),
+    BACKGROUND_FILL_SATURATION("background_fill_saturation"),
+    BACKGROUND_FILL_SEAM_BLEND("background_fill_seam_blend"),
+    BACKGROUND_FILL_EDGE_FADE("background_fill_edge_fade"),
+    BACKGROUND_FILL_OPACITY("background_fill_opacity"),
 
     RENDERER_DYNA_STATE("dyna_state"),
     DMA_ACCURACY("dma_accuracy"),
