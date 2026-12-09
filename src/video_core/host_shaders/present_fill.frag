@@ -13,12 +13,26 @@ layout (binding = 0) uniform sampler2D color_texture;
 // layer quads already fill the 128-byte Vulkan push constant minimum.
 //   inner_rect: xy = top-left, zw = bottom-right of the emulated image, in
 //               window UV space. The margins are everything outside it.
+//   crop_rect:  xy = top-left, zw = bottom-right of the emulated content
+//               inside the sampled texture, in texture UV space. The guest
+//               framebuffer can sit inside a larger texture; the layer quad
+//               applies this crop and the fill must apply it too, or it
+//               samples the stale/uninitialised surround.
 //   params:     x = mode (Settings::BackgroundFill value, 1..5 here),
 //               y = brightness multiplier, z = desaturation amount, w = unused.
 layout (push_constant) uniform FillConstants {
     vec4 inner_rect;
+    vec4 crop_rect;
     vec4 params;
 };
+
+// Sample the emulated image at a coordinate in game space, where (0, 0) is
+// the emulated image's top-left and (1, 1) its bottom-right, mapping through
+// the layer's crop rect into real texture UVs. All fill maths happens in
+// game space; this is the only place texture space appears.
+vec4 SampleGame(vec2 game_uv) {
+    return texture(color_texture, crop_rect.xy + game_uv * (crop_rect.zw - crop_rect.xy));
+}
 
 const int MODE_AMBIENT = 1;
 const int MODE_BLUR_FILL = 2;
@@ -36,19 +50,21 @@ vec2 MirrorRepeat(vec2 uv) {
     return vec2(MirrorRepeat(uv.x), MirrorRepeat(uv.y));
 }
 
-// 13-tap gaussian blur around uv. step is in source texels; the mirrored
-// sampling keeps taps that fall outside the image on reflected content.
+// 13-tap gaussian blur around uv (game space). step is in source texels of
+// the cropped content; the mirrored sampling keeps taps that fall outside
+// the image on reflected content.
 vec4 BlurSample(vec2 uv, float radius_texels) {
-    vec2 texel = radius_texels / vec2(textureSize(color_texture, 0));
-    vec4 sum = texture(color_texture, MirrorRepeat(uv)) * 0.25;
-    sum += texture(color_texture, MirrorRepeat(uv + vec2(texel.x, 0.0))) * 0.125;
-    sum += texture(color_texture, MirrorRepeat(uv - vec2(texel.x, 0.0))) * 0.125;
-    sum += texture(color_texture, MirrorRepeat(uv + vec2(0.0, texel.y))) * 0.125;
-    sum += texture(color_texture, MirrorRepeat(uv - vec2(0.0, texel.y))) * 0.125;
-    sum += texture(color_texture, MirrorRepeat(uv + texel)) * 0.0625;
-    sum += texture(color_texture, MirrorRepeat(uv - texel)) * 0.0625;
-    sum += texture(color_texture, MirrorRepeat(uv + vec2(texel.x, -texel.y))) * 0.0625;
-    sum += texture(color_texture, MirrorRepeat(uv + vec2(-texel.x, texel.y))) * 0.0625;
+    vec2 content_size = vec2(textureSize(color_texture, 0)) * (crop_rect.zw - crop_rect.xy);
+    vec2 texel = radius_texels / content_size;
+    vec4 sum = SampleGame(MirrorRepeat(uv)) * 0.25;
+    sum += SampleGame(MirrorRepeat(uv + vec2(texel.x, 0.0))) * 0.125;
+    sum += SampleGame(MirrorRepeat(uv - vec2(texel.x, 0.0))) * 0.125;
+    sum += SampleGame(MirrorRepeat(uv + vec2(0.0, texel.y))) * 0.125;
+    sum += SampleGame(MirrorRepeat(uv - vec2(0.0, texel.y))) * 0.125;
+    sum += SampleGame(MirrorRepeat(uv + texel)) * 0.0625;
+    sum += SampleGame(MirrorRepeat(uv - texel)) * 0.0625;
+    sum += SampleGame(MirrorRepeat(uv + vec2(texel.x, -texel.y))) * 0.0625;
+    sum += SampleGame(MirrorRepeat(uv + vec2(-texel.x, texel.y))) * 0.0625;
     return sum;
 }
 
@@ -64,7 +80,7 @@ vec4 EdgeStripAverage(vec2 source_uv, bool horizontal) {
         // Sample densely around the varying coordinate too, so the strip
         // follows the scene near this fragment instead of the whole edge.
         tap = mix(tap, clamp(source_uv, 0.0, 1.0), 0.35);
-        sum += texture(color_texture, tap);
+        sum += SampleGame(tap);
     }
     return sum / 9.0;
 }
@@ -78,14 +94,13 @@ void main() {
     vec2 uv = frag_tex_coord;
     // Source UV: where this window fragment would sample the emulated image
     // if the image's rect extended across the whole window at the same scale.
-    // NOTE (v1): this assumes the layer's crop rect is the full texture, which
-    // holds after the FSR/SGSR passes and for the common uncropped case.
+    // This is game space; SampleGame maps it through the layer's crop rect.
     vec2 source_uv = (uv - inner_rect.xy) / (inner_rect.zw - inner_rect.xy);
 
     // Inside the emulated image, sample plainly; the layer quad drawn after
     // this pass covers the area with the real (filtered) image anyway.
     if (all(greaterThanEqual(uv, inner_rect.xy)) && all(lessThanEqual(uv, inner_rect.zw))) {
-        color = vec4(texture(color_texture, source_uv).rgb, 1.0);
+        color = vec4(SampleGame(source_uv).rgb, 1.0);
         return;
     }
 
@@ -109,7 +124,7 @@ void main() {
         bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
         fill = EdgeStripAverage(source_uv, !side_margin).rgb;
     } else {
-        fill = texture(color_texture, MirrorRepeat(source_uv)).rgb;
+        fill = SampleGame(MirrorRepeat(source_uv)).rgb;
     }
 
     color = vec4(fill * params.y, 1.0);

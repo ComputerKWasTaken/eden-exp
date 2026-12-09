@@ -135,6 +135,14 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         layer_it++;
     }
 
+    if (draw_fill) {
+        // Layer 0's crop, now that ConfigureDraw has settled it: the fill
+        // samples the same image, whose emulated content may occupy only a
+        // sub-rect of the texture.
+        const auto& crop = layers.front().GetCropRect();
+        fill_push.crop_rect = {crop.left, crop.top, crop.right, crop.bottom};
+    }
+
     // The overlay panels (see common/overlay_panels.h): one more quad each, straight-alpha,
     // drawn last.
     std::array<bool, Common::OverlayPanelCount> overlay_draw{};

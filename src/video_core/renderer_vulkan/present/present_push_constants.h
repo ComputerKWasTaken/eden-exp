@@ -34,14 +34,16 @@ static_assert(sizeof(PresentPushConstants) <= 128, "Push constants are too large
 // Push constants for the background fill pass (present_fill.frag). The fill
 // pipeline has its own pipeline layout, so this fragment-stage block does not
 // share the 128 bytes above: inner_rect holds the emulated image's rect in
-// window UV space (xy = top-left, zw = bottom-right), params holds the
-// Settings::BackgroundFill mode in x, a brightness multiplier in y, a
-// desaturation amount in z, and w is unused.
+// window UV space (xy = top-left, zw = bottom-right), crop_rect holds layer
+// 0's crop in texture UV space (xy = top-left, zw = bottom-right), and params
+// holds the Settings::BackgroundFill mode in x, a brightness multiplier in y,
+// a desaturation amount in z, and w is unused.
 struct FillPushConstants {
     std::array<f32, 4> inner_rect;
+    std::array<f32, 4> crop_rect;
     std::array<f32, 4> params;
 };
 
-static_assert(sizeof(FillPushConstants) == 32, "Fill push constants must be 32 bytes");
+static_assert(sizeof(FillPushConstants) == 48, "Fill push constants must be 48 bytes");
 
 } // namespace Vulkan

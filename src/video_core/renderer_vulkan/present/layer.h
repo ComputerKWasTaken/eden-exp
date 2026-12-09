@@ -61,6 +61,13 @@ public:
                        const Tegra::FramebufferConfig& framebuffer,
                        const Layout::FramebufferLayout& layout);
 
+    // The crop rect applied by the most recent ConfigureDraw, in texture UV
+    // space (after any FSR/SGSR pass resets it to the full texture). The
+    // background fill pass samples the same image and needs the same mapping.
+    const Common::Rectangle<f32>& GetCropRect() const {
+        return crop_rect;
+    }
+
 private:
     void CreateDescriptorPool(const Device& device);
     void CreateDescriptorSets(const Device& device, VkDescriptorSetLayout layout);
@@ -108,6 +115,7 @@ private:
     VkExtent2D post_process_extent{};
 #endif
     std::vector<u64> resource_ticks{};
+    Common::Rectangle<f32> crop_rect{0.0f, 0.0f, 1.0f, 1.0f};
 };
 
 } // namespace Vulkan
