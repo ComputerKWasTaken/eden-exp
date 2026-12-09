@@ -1,1 +1,420 @@
-Ly8gU1BEWC1GaWxlQ29weXJpZ2h0VGV4dDogQ29weXJpZ2h0IDIwMjYgRWRlbiBFbXVsYXRvciBQcm9qZWN0Ci8vIFNQRFgtTGljZW5zZS1JZGVudGlmaWVyOiBHUEwtMy4wLW9yLWxhdGVyCgovLyBTUERYLUZpbGVDb3B5cmlnaHRUZXh0OiBDb3B5cmlnaHQgeXV6dS9DaXRyYSBFbXVsYXRvciBQcm9qZWN0Ci8vIFNQRFgtTGljZW5zZS1JZGVudGlmaWVyOiBHUEwtMi4wLW9yLWxhdGVyCgovLyBpbXBvcnQgYW5kcm9pZC5hbm5vdGF0aW9uLlN1cHByZXNzTGludAppbXBvcnQga290bGluLmNvbGxlY3Rpb25zLnNldE9mCmltcG9ydCBvcmcuamxsZWl0c2NodWguZ3JhZGxlLmt0bGludC5yZXBvcnRlci5SZXBvcnRlclR5cGUKaW1wb3J0IGNvbS5naXRodWIudHJpcGxldC5ncmFkbGUuYW5kcm9pZHB1Ymxpc2hlci5SZWxlYXNlU3RhdHVzCmltcG9ydCBvcmcuZ3JhZGxlLmFwaS50YXNrcy5Db3B5CgpwbHVnaW5zIHsKICAgIGlkKCJjb20uYW5kcm9pZC5hcHBsaWNhdGlvbiIpCiAgICBpZCgib3JnLmpldGJyYWlucy5rb3RsaW4uYW5kcm9pZCIpCiAgICBpZCgia290bGluLXBhcmNlbGl6ZSIpCiAgICBrb3RsaW4oInBsdWdpbi5zZXJpYWxpemF0aW9uIikgdmVyc2lvbiAiMS45LjIwIgogICAgaWQoImFuZHJvaWR4Lm5hdmlnYXRpb24uc2FmZWFyZ3Mua290bGluIikKICAgIGlkKCJvcmcuamxsZWl0c2NodWguZ3JhZGxlLmt0bGludCIpIHZlcnNpb24gIjExLjQuMCIKICAgIGlkKCJjb20uZ2l0aHViLnRyaXBsZXQucGxheSIpIHZlcnNpb24gIjMuOC42IgogICAgaWQoImlkZWEiKQp9CgovKioKICogVXNlIHRoZSBudW1iZXIgb2Ygc2Vjb25kcy8xMCBzaW5jZSBKYW4gMSAyMDE2IGFzIHRoZSB2ZXJzaW9uQ29kZS4KICogVGhpcyBsZXRzIHVzIHVwbG9hZCBhIG5ldyBidWlsZCBhdCBtb3N0IGV2ZXJ5IDEwIHNlY29uZHMgZm9yIHRoZQogKiBuZXh0IDY4MCB5ZWFycy4KICovCnZhbCBhdXRvVmVyc2lvbiA9ICgoKFN5c3RlbS5jdXJyZW50VGltZU1pbGxpcygpIC8gMTAwMCkgLSAxNDUxNjA2NDAwKSAvIDEwKS50b0ludCgpCgp2YWwgZWRlbkRpciA9IHByb2plY3QoIjpFZGVuIikucHJvamVjdERpcgoKQFN1cHByZXNzKCJVbnN0YWJsZUFwaVVzYWdlIikKYW5kcm9pZCB7CiAgICBuYW1lc3BhY2UgPSAib3JnLnl1enUueXV6dV9lbXUiCgogICAgY29tcGlsZVNka1ZlcnNpb24gPSAiYW5kcm9pZC0zNiIKICAgIG5ka1ZlcnNpb24gPSAiMzAuMC4xNjI0ODM3MCIKCiAgICB2YWwgaXNOaWdodGx5ID0KICAgICAgICBwcm92aWRlcnMuZ3JhZGxlUHJvcGVydHkoIm5pZ2h0bHkiKS5vck51bGw/LnRvQm9vbGVhblN0cmljdE9yTnVsbCgpID86IGZhbHNlCgogICAgYnVpbGRGZWF0dXJlcyB7CiAgICAgICAgdmlld0JpbmRpbmcgPSB0cnVlCiAgICB9CgogICAgY29tcGlsZU9wdGlvbnMgewogICAgICAgIHNvdXJjZUNvbXBhdGliaWxpdHkgPSBKYXZhVmVyc2lvbi5WRVJTSU9OXzE3CiAgICAgICAgdGFyZ2V0Q29tcGF0aWJpbGl0eSA9IEphdmFWZXJzaW9uLlZFUlNJT05fMTcKICAgIH0KCiAgICBrb3RsaW5PcHRpb25zIHsKICAgICAgICBqdm1UYXJnZXQgPSAiMTciCiAgICB9CgogICAgcGFja2FnaW5nIHsKICAgICAgICAvLyBUaGlzIGlzIG5lY2Vzc2FyeSBmb3IgbGliYWRyZW5vdG9vbHMgY3VzdG9tIGRyaXZlciBsb2FkaW5nCiAgICAgICAgam5pTGlicy51c2VMZWdhY3lQYWNrYWdpbmcgPSB0cnVlCiAgICB9CgogICAgYW5kcm9pZFJlc291cmNlcyB7CiAgICAgICAgZ2VuZXJhdGVMb2NhbGVDb25maWcgPSB0cnVlCiAgICB9CgogICAgZGVmYXVsdENvbmZpZyB7CiAgICAgICAgYXBwbGljYXRpb25JZCA9ICJkZXYuZWRlbi5lZGVuX2VtdWxhdG9yIgogICAgICAgIG1pblNkayA9IDI0CiAgICAgICAgdGFyZ2V0U2RrID0gMzYKICAgICAgICB2ZXJzaW9uTmFtZSA9IGdldEdpdFZlcnNpb24oKQogICAgICAgIHZlcnNpb25Db2RlID0gYXV0b1ZlcnNpb24KCiAgICAgICAgZXh0ZXJuYWxOYXRpdmVCdWlsZCB7CiAgICAgICAgICAgIGNtYWtlIHsKICAgICAgICAgICAgICAgIHZhbCBleHRyYUNNYWtlQXJncyA9CiAgICAgICAgICAgICAgICAgICAgKHByb2plY3QuZmluZFByb3BlcnR5KCJZVVpVX0FORFJPSURfQVJHUyIpIGFzIFN0cmluZz8pPy5zcGxpdCgiXFxzKyIudG9SZWdleCgpKQogICAgICAgICAgICAgICAgICAgICAgICA/OiBlbXB0eUxpc3QoKQoKICAgICAgICAgICAgICAgIGFyZ3VtZW50cy5hZGRBbGwoCiAgICAgICAgICAgICAgICAgICAgbGlzdE9mKAogICAgICAgICAgICAgICAgICAgICAgICAiLURFTkFCTEVfUVQ9MCIsIC8vIERvbid0IHVzZSBRVAogICAgICAgICAgICAgICAgICAgICAgICAiLURFTkFCTEVfV0VCX1NFUlZJQ0U9MSIsIC8vIEVuYWJsZSB3ZWIgc2VydmljZQogICAgICAgICAgICAgICAgICAgICAgICAiLURBTkRST0lEX0FSTV9ORU9OPXRydWUiLCAvLyBjcnlwdG9wcCByZXF1aXJlcyBOZW9uIHRvIHdvcmsKICAgICAgICAgICAgICAgICAgICAgICAgIi1EQ1BNVVRJTF9GT1JDRV9CVU5ETEVEPU9OIiwKICAgICAgICAgICAgICAgICAgICAgICAgIi1EWVVaVV9VU0VfQlVORExFRF9GRk1QRUc9T04iLAogICAgICAgICAgICAgICAgICAgICAgICAiLURDTUFLRV9FWFBPUlRfQ09NUElMRV9DT01NQU5EUz1PTiIsCiAgICAgICAgICAgICAgICAgICAgICAgICItREJVSUxEX1RFU1RJTkc9T0ZGIiwKICAgICAgICAgICAgICAgICAgICAgICAgIi1EWVVaVV9URVNUUz1PRkYiLAogICAgICAgICAgICAgICAgICAgICAgICAiLUREWU5BUk1JQ19URVNUUz1PRkYiLAogICAgICAgICAgICAgICAgICAgICAgICAqZXh0cmFDTWFrZUFyZ3MudG9UeXBlZEFycmF5KCkKICAgICAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICApCgogICAgICAgICAgICAgICAgaWYgKGlzTmlnaHRseSkgewogICAgICAgICAgICAgICAgICAgIGFyZ3VtZW50cy5hZGRBbGwobGlzdE9mKAogICAgICAgICAgICAgICAgICAgICAgICAiLURFTkFCTEVfVVBEQVRFX0NIRUNLRVI9T04iLAogICAgICAgICAgICAgICAgICAgICAgICAiLUROSUdIVExZX0JVSUxEPU9OIiwKICAgICAgICAgICAgICAgICAgICApKQogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIGFiaUZpbHRlcnMoImFybTY0LXY4YSIpCiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgdmFsIGtleXN0b3JlRmlsZSA9IFN5c3RlbS5nZXRlbnYoIkFORFJPSURfS0VZU1RPUkVfRklMRSIpCiAgICBzaWduaW5nQ29uZmlncyB7CiAgICAgICAgaWYgKGtleXN0b3JlRmlsZSAhPSBudWxsKSB7CiAgICAgICAgICAgIGNyZWF0ZSgicmVsZWFzZSIpIHsKICAgICAgICAgICAgICAgIHN0b3JlRmlsZSA9IGZpbGUoa2V5c3RvcmVGaWxlKQogICAgICAgICAgICAgICAgc3RvcmVQYXNzd29yZCA9IFN5c3RlbS5nZXRlbnYoIkFORFJPSURfS0VZU1RPUkVfUEFTUyIpCiAgICAgICAgICAgICAgICBrZXlBbGlhcyA9IFN5c3RlbS5nZXRlbnYoIkFORFJPSURfS0VZX0FMSUFTIikKICAgICAgICAgICAgICAgIGtleVBhc3N3b3JkID0gU3lzdGVtLmdldGVudigiQU5EUk9JRF9LRVlTVE9SRV9QQVNTIikKICAgICAgICAgICAgfQogICAgICAgIH0KICAgICAgICBjcmVhdGUoImRlZmF1bHQiKSB7CiAgICAgICAgICAgIHN0b3JlRmlsZSA9IGZpbGUoIiRwcm9qZWN0RGlyL2RlYnVnLmtleXN0b3JlIikKICAgICAgICAgICAgc3RvcmVQYXNzd29yZCA9ICJhbmRyb2lkIgogICAgICAgICAgICBrZXlBbGlhcyA9ICJhbmRyb2lkZGVidWdrZXkiCiAgICAgICAgICAgIGtleVBhc3N3b3JkID0gImFuZHJvaWQiCiAgICAgICAgfQogICAgfQoKICAgIC8vIFRoZSBhcHAgbmFtZSBpcyBjb25zdHJ1Y3RlZCB3aXRoIHRoZSBhcHBOYW1lU3VmZml4IGFuZCBhcHBOYW1lQmFzZSBtYW5pZmVzdCBwbGFjZWhvbGRlcnMKICAgIC8vIHN1ZmZpeCBpcyB1c2VkIGZvciBidWlsZCB0eXBlLS1yZW1lbWJlciB0byBpbmNsdWRlIGEgc3BhY2UgYmVmb3JlaGFuZAoKICAgIC8vIERlZmluZSBidWlsZCB0eXBlcywgd2hpY2ggYXJlIG9ydGhvZ29uYWwgdG8gcHJvZHVjdCBmbGF2b3JzLgogICAgYnVpbGRUeXBlcyB7CiAgICAgICAgLy8gU2lnbmVkIGJ5IHJlbGVhc2Uga2V5LCBhbGxvd2luZyBmb3IgdXBsb2FkIHRvIFBsYXkgU3RvcmUuCiAgICAgICAgcmVsZWFzZSB7CiAgICAgICAgICAgIHNpZ25pbmdDb25maWcgPSBpZiAoa2V5c3RvcmVGaWxlICE9IG51bGwpIHsKICAgICAgICAgICAgICAgIHNpZ25pbmdDb25maWdzLmdldEJ5TmFtZSgicmVsZWFzZSIpCiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICBzaWduaW5nQ29uZmlncy5nZXRCeU5hbWUoImRlZmF1bHQiKQogICAgICAgICAgICB9CgogICAgICAgICAgICBpZiAoaXNOaWdodGx5KSB7CiAgICAgICAgICAgICAgICBhcHBsaWNhdGlvbklkU3VmZml4ID0gIi5uaWdodGx5IgogICAgICAgICAgICAgICAgbWFuaWZlc3RQbGFjZWhvbGRlcnMgKz0gbWFwT2YoImFwcE5hbWVTdWZmaXgiIHRvICIgTmlnaHRseSIpCiAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICBtYW5pZmVzdFBsYWNlaG9sZGVycyArPSBtYXBPZigiYXBwTmFtZVN1ZmZpeCIgdG8gIiIpCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGlzTWluaWZ5RW5hYmxlZCA9IHRydWUKICAgICAgICAgICAgaXNEZWJ1Z2dhYmxlID0gZmFsc2UKICAgICAgICAgICAgcHJvZ3VhcmRGaWxlcygKICAgICAgICAgICAgICAgIGdldERlZmF1bHRQcm9ndWFyZEZpbGUoInByb2d1YXJkLWFuZHJvaWQtb3B0aW1pemUudHh0IiksCiAgICAgICAgICAgICAgICAicHJvZ3VhcmQtcnVsZXMucHJvIgogICAgICAgICAgICApCiAgICAgICAgfQoKICAgICAgICAvLyBidWlsZHMgYSByZWxlYXNlIGJ1aWxkIHRoYXQgZG9lc24ndCBuZWVkIHNpZ25pbmcKICAgICAgICAvLyBBdHRhY2hlcyAnZGVidWcnIHN1ZmZpeCB0byB2ZXJzaW9uIGFuZCBwYWNrYWdlIG5hbWUsIGFsbG93aW5nIGluc3RhbGxhdGlvbiBhbG9uZ3NpZGUgdGhlIHJlbGVhc2UgYnVpbGQuCiAgICAgICAgcmVnaXN0ZXIoInJlbFdpdGhEZWJJbmZvIikgewogICAgICAgICAgICBtYW5pZmVzdFBsYWNlaG9sZGVycyArPSBtYXBPZigiYXBwTmFtZVN1ZmZpeCIgdG8gIiBEZWJ1ZyBSZWxlYXNlIikKICAgICAgICAgICAgaXNEZWZhdWx0ID0gdHJ1ZQogICAgICAgICAgICBzaWduaW5nQ29uZmlnID0gc2lnbmluZ0NvbmZpZ3MuZ2V0QnlOYW1lKCJkZWZhdWx0IikKICAgICAgICAgICAgaXNEZWJ1Z2dhYmxlID0gdHJ1ZQogICAgICAgICAgICBwcm9ndWFyZEZpbGVzKAogICAgICAgICAgICAgICAgZ2V0RGVmYXVsdFByb2d1YXJkRmlsZSgicHJvZ3VhcmQtYW5kcm9pZC1vcHRpbWl6ZS50eHQiKSwKICAgICAgICAgICAgICAgICJwcm9ndWFyZC1ydWxlcy5wcm8iCiAgICAgICAgICAgICkKCiAgICAgICAgICAgIHZlcnNpb25OYW1lU3VmZml4ID0gIi1yZWxXaXRoRGViSW5mbyIKICAgICAgICAgICAgYXBwbGljYXRpb25JZFN1ZmZpeCA9ICIucmVsV2l0aERlYkluZm8iCiAgICAgICAgICAgIGlzSm5pRGVidWdnYWJsZSA9IHRydWUKICAgICAgICB9CgogICAgICAgIC8vIFNpZ25lZCBieSBkZWJ1ZyBrZXkgZGlzYWxsb3dpbmcgZGlzdHJpYnV0aW9uIG9uIFBsYXkgU3RvcmUuCiAgICAgICAgLy8gQXR0YWNoZXMgJ2RlYnVnJyBzdWZmaXggdG8gdmVyc2lvbiBhbmQgcGFja2FnZSBuYW1lLCBhbGxvd2luZyBpbnN0YWxsYXRpb24gYWxvbmdzaWRlIHRoZSByZWxlYXNlIGJ1aWxkLgogICAgICAgIGRlYnVnIHsKICAgICAgICAgICAgbWFuaWZlc3RQbGFjZWhvbGRlcnMgKz0gbWFwT2YoImFwcE5hbWVTdWZmaXgiIHRvICIgRGVidWciKQogICAgICAgICAgICBzaWduaW5nQ29uZmlnID0gc2lnbmluZ0NvbmZpZ3MuZ2V0QnlOYW1lKCJkZWZhdWx0IikKICAgICAgICAgICAgaXNEZWJ1Z2dhYmxlID0gdHJ1ZQogICAgICAgICAgICBpc0puaURlYnVnZ2FibGUgPSB0cnVlCiAgICAgICAgICAgIHZlcnNpb25OYW1lU3VmZml4ID0gIi1kZWJ1ZyIKICAgICAgICAgICAgYXBwbGljYXRpb25JZFN1ZmZpeCA9ICIuZGVidWciCiAgICAgICAgfQogICAgfQoKICAgIC8vIGFwcE5hbWVCYXNlIGlzIHVzZWQgZm9yIHRoZSBwcmltYXJ5IGlkZW50aWZpZXIKICAgIC8vIHRoaXMgc2hvdWxkIGJlICJFZGVuIDxmbGF2b3JOYW1lPiIKICAgIGZsYXZvckRpbWVuc2lvbnMuYWRkKCJ2ZXJzaW9uIikKICAgIHByb2R1Y3RGbGF2b3JzIHsKICAgICAgICBjcmVhdGUoIm1haW5saW5lIikgewogICAgICAgICAgICBtYW5pZmVzdFBsYWNlaG9sZGVycyArPSBtYXBPZigiYXBwTmFtZUJhc2UiIHRvICJFZGVuIikKICAgICAgICAgICAgZGltZW5zaW9uID0gInZlcnNpb24iCiAgICAgICAgICAgIGlzRGVmYXVsdCA9IHRydWUKICAgICAgICAgICAgbWluU2RrID0gMzMKCiAgICAgICAgICAgIC8vIEZvcmsgYnVpbGQ6IGRpc3RpbmN0IHBhY2thZ2Ugc28gaXQgaW5zdGFsbHMgYWxvbmdzaWRlIG9mZmljaWFsIEVkZW4uCiAgICAgICAgICAgIGFwcGxpY2F0aW9uSWQgPSAiZGV2LmVkZW4uZWRlbl9lbXVsYXRvci5iZ2ZpbGwiCiAgICAgICAgICAgIHJlc1ZhbHVlKCJzdHJpbmciLCAiYXBwX25hbWVfc3VmZml4ZWQiLCAiRWRlbiBCRyBGaWxsIikKCiAgICAgICAgICAgIG5kayB7CiAgICAgICAgICAgICAgICBhYmlGaWx0ZXJzICs9IGxpc3RPZigiYXJtNjQtdjhhIikKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgY3JlYXRlKCJnZW5zaGluU3Bvb2YiKSB7CiAgICAgICAgICAgIG1hbmlmZXN0UGxhY2Vob2xkZXJzICs9IG1hcE9mKCJhcHBOYW1lQmFzZSIgdG8gIkVkZW4gT3B0aW1pemVkIikKICAgICAgICAgICAgZGltZW5zaW9uID0gInZlcnNpb24iCiAgICAgICAgICAgIG1pblNkayA9IDM1CiAgICAgICAgICAgIHJlc1ZhbHVlKCJzdHJpbmciLCAiYXBwX25hbWVfc3VmZml4ZWQiLCAiRWRlbiBPcHRpbWl6ZWQiKQogICAgICAgICAgICBhcHBsaWNhdGlvbklkID0gImNvbS5taUhvWW8uWXVhbnNoZW4iCgogICAgICAgICAgICBleHRlcm5hbE5hdGl2ZUJ1aWxkIHsKICAgICAgICAgICAgICAgIGNtYWtlIHsKICAgICAgICAgICAgICAgICAgICBhcmd1bWVudHMuYWRkKCItREdFTlNISU5fU1BPT0Y9T04iKQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICBuZGsgewogICAgICAgICAgICAgICAgYWJpRmlsdGVycyArPSBsaXN0T2YoImFybTY0LXY4YSIpCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGNyZWF0ZSgibGVnYWN5IikgewogICAgICAgICAgICBtYW5pZmVzdFBsYWNlaG9sZGVycyArPSBtYXBPZigiYXBwTmFtZUJhc2UiIHRvICJFZGVuIExlZ2FjeSIpCiAgICAgICAgICAgIGRpbWVuc2lvbiA9ICJ2ZXJzaW9uIgogICAgICAgICAgICBtaW5TZGsgPSAyOQogICAgICAgICAgICByZXNWYWx1ZSgic3RyaW5nIiwgImFwcF9uYW1lX3N1ZmZpeGVkIiwgIkVkZW4gTGVnYWN5IikKICAgICAgICAgICAgYXBwbGljYXRpb25JZCA9ICJkZXYubGVnYWN5LmVkZW5fZW11bGF0b3IiCgogICAgICAgICAgICBleHRlcm5hbE5hdGl2ZUJ1aWxkIHsKICAgICAgICAgICAgICAgIGNtYWtlIHsKICAgICAgICAgICAgICAgICAgICBhcmd1bWVudHMuYWRkKCItRFlVWlVfTEVHQUNZPU9OIikKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgc291cmNlU2V0cyB7CiAgICAgICAgICAgICAgICBnZXRCeU5hbWUoImxlZ2FjeSIpIHsKICAgICAgICAgICAgICAgICAgICByZXMuc3JjRGlycygic3JjL21haW4vbGVnYWN5IikKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgbmRrIHsKICAgICAgICAgICAgICAgIGFiaUZpbHRlcnMgKz0gbGlzdE9mKCJhcm02NC12OGEiKQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBjcmVhdGUoImNocm9tZU9TIikgewogICAgICAgICAgICBtYW5pZmVzdFBsYWNlaG9sZGVycyArPSBtYXBPZigiYXBwTmFtZUJhc2UiIHRvICJFZGVuIENocm9tZU9TIikKICAgICAgICAgICAgZGltZW5zaW9uID0gInZlcnNpb24iCiAgICAgICAgICAgIHJlc1ZhbHVlKCJzdHJpbmciLCAiYXBwX25hbWVfc3VmZml4ZWQiLCAiRWRlbiBDaHJvbWVPUyIpCgogICAgICAgICAgICBuZGsgewogICAgICAgICAgICAgICAgYWJpRmlsdGVycyArPSBsaXN0T2YoIng4Nl82NCIpCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGV4dGVybmFsTmF0aXZlQnVpbGQgewogICAgICAgICAgICAgICAgY21ha2UgewogICAgICAgICAgICAgICAgICAgIGFiaUZpbHRlcnMoIng4Nl82NCIpCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9CgogICAgZXh0ZXJuYWxOYXRpdmVCdWlsZCB7CiAgICAgICAgY21ha2UgewogICAgICAgICAgICB2ZXJzaW9uID0gIjMuMzEuNiIKICAgICAgICAgICAgcGF0aCA9IGZpbGUoIiR7ZWRlbkRpcn0vQ01ha2VMaXN0cy50eHQiKQogICAgICAgIH0KICAgIH0KCiAgICBwcm9kdWN0Rmxhdm9ycy5hbGwgewogICAgICAgIHZhbCBjdXJyZW50TmFtZSA9IG1hbmlmZXN0UGxhY2Vob2xkZXJzWyJhcHBOYW1lQmFzZSJdIGFzPyBTdHJpbmcgPzogIkVkZW4iCiAgICAgICAgdmFsIHN1ZmZpeCA9IGlmIChpc05pZ2h0bHkpICIgTmlnaHRseSIgZWxzZSAiIgoKICAgICAgICAvLyBhcHBseSBuaWdodGx5IHN1ZmZpeCBJL0EKICAgICAgICByZXNWYWx1ZSgic3RyaW5nIiwgImFwcF9uYW1lX3N1ZmZpeGVkIiwgIiRjdXJyZW50TmFtZSRzdWZmaXgiKQogICAgICAgIHJlc1ZhbHVlKCJzdHJpbmciLCAiYXBwX25hbWUiLCAiRWRlbiRzdWZmaXgiKQogICAgfQoKICAgIHNvdXJjZVNldHMgewogICAgICAgIG5hbWVkKCJtYWluIikgewogICAgICAgICAgICBqYXZhLnNyY0RpcigiJHtlZGVuRGlyfS9leHRlcm5hbHMvZ2VuZXJhdGVkL3NkbC9qYXZhIikKICAgICAgICAgICAga290bGluLnNyY0RpcigiJHtlZGVuRGlyfS9leHRlcm5hbHMvZ2VuZXJhdGVkL3NkbC9qYXZhIikKICAgICAgICB9CiAgICB9Cn0KCmlkZWEgewogICAgbW9kdWxlIHsKICAgICAgICAvLyBJbmNsdXNpb24gdG8gZXhjbHVkZSBidWlsZC8gZGlyIGZyb20gbm9uLUFuZHJvaWQKICAgICAgICBleGNsdWRlRGlycy5hZGQoZmlsZSgiJHtlZGVuRGlyfS9idWlsZCIpKQoKICAgICAgICAvLyBhbHNvIGV4Y2x1ZGUgQ1BNIGNhY2hlIGZyb20gYXV0b21hdGljIGluZGV4aW5nCiAgICAgICAgZXhjbHVkZURpcnMuYWRkKGZpbGUoIiR7ZWRlbkRpcn0vLmNhY2hlIikpCiAgICB9Cn0KCnRhc2tzLnJlZ2lzdGVyPERlbGV0ZT4oImt0bGludFJlc2V0IiwgZnVuIERlbGV0ZS4oKSB7CiAgICBkZWxldGUoRmlsZShsYXlvdXQuYnVpbGREaXJlY3RvcnkudG9TdHJpbmcoKSArIEZpbGUuc2VwYXJhdG9yICsgImludGVybWVkaWF0ZXMva3RMaW50IikpCn0pCgp2YWwgc2hvd0Zvcm1hdEhlbHAgPSB7CiAgICBsb2dnZXIubGlmZWN5Y2xlKAogICAgICAgICJJZiB0aGlzIGNoZWNrIGZhaWxzLCBwbGVhc2UgdHJ5IHJ1bm5pbmcgXCJncmFkbGV3IGt0bGludEZvcm1hdFwiIGZvciBhdXRvbWF0aWMgIiArCiAgICAgICAgICAgICAgICAiY29kZXN0eWxlIGZpeGVzIgogICAgKQp9CnRhc2tzLmdldEJ5UGF0aCgia3RsaW50S290bGluU2NyaXB0Q2hlY2siKS5kb0ZpcnN0IHsgc2hvd0Zvcm1hdEhlbHAuaW52b2tlKCkgfQp0YXNrcy5nZXRCeVBhdGgoImt0bGludE1haW5Tb3VyY2VTZXRDaGVjayIpLmRvRmlyc3QgeyBzaG93Rm9ybWF0SGVscC5pbnZva2UoKSB9CnRhc2tzLmdldEJ5UGF0aCgibG9hZEt0bGludFJlcG9ydGVycyIpLmRlcGVuZHNPbigia3RsaW50UmVzZXQiKQoKa3RsaW50IHsKICAgIHZlcnNpb24uc2V0KCIwLjQ3LjEiKQogICAgYW5kcm9pZC5zZXQodHJ1ZSkKICAgIGlnbm9yZUZhaWx1cmVzLnNldChmYWxzZSkKICAgIGRpc2FibGVkUnVsZXMuc2V0KAogICAgICAgIHNldE9mKAogICAgICAgICAgICAibm8td2lsZGNhcmQtaW1wb3J0cyIsCiAgICAgICAgICAgICJwYWNrYWdlLW5hbWUiLAogICAgICAgICAgICAiaW1wb3J0LW9yZGVyaW5nIgogICAgICAgICkKICAgICkKICAgIHJlcG9ydGVycyB7CiAgICAgICAgcmVwb3J0ZXIoUmVwb3J0ZXJUeXBlLkNIRUNLU1RZTEUpCiAgICB9Cn0KCnBsYXkgewogICAgdmFsIGtleVBhdGggPSBTeXN0ZW0uZ2V0ZW52KCJTRVJWSUNFX0FDQ09VTlRfS0VZX1BBVEgiKQogICAgaWYgKGtleVBhdGggIT0gbnVsbCkgewogICAgICAgIHNlcnZpY2VBY2NvdW50Q3JlZGVudGlhbHMuc2V0KEZpbGUoa2V5UGF0aCkpCiAgICB9CiAgICB0cmFjay5zZXQoU3lzdGVtLmdldGVudigiU1RPUkVfVFJBQ0siKSA/OiAiaW50ZXJuYWwiKQogICAgcmVsZWFzZVN0YXR1cy5zZXQoUmVsZWFzZVN0YXR1cy5DT01QTEVURUQpCn0KCmRlcGVuZGVuY2llcyB7CiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguY29yZTpjb3JlLWt0eDoxLjE1LjAiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmFwcGNvbXBhdDphcHBjb21wYXQ6MS43LjAiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LnJlY3ljbGVydmlldzpyZWN5Y2xlcnZpZXc6MS40LjAiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvbnN0cmFpbnRsYXlvdXQ6Y29uc3RyYWludGxheW91dDoyLjIuMSIpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguZnJhZ21lbnQ6ZnJhZ21lbnQta3R4OjEuOC42IikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5kb2N1bWVudGZpbGU6ZG9jdW1lbnRmaWxlOjEuMC4xIikKICAgIGltcGxlbWVudGF0aW9uKCJjb20uZ29vZ2xlLmFuZHJvaWQubWF0ZXJpYWw6bWF0ZXJpYWw6MS4xMi4wIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5wcmVmZXJlbmNlOnByZWZlcmVuY2Uta3R4OjEuMi4xIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5saWZlY3ljbGU6bGlmZWN5Y2xlLXZpZXdtb2RlbC1rdHg6Mi44LjciKQogICAgaW1wbGVtZW50YXRpb24oImNvbS5zcXVhcmV1cC5va2h0dHAzOm9raHR0cDo0LjEyLjAiKQogICAgaW1wbGVtZW50YXRpb24oImlvLmNvaWwta3Q6Y29pbDoyLjIuMiIpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguY29yZTpjb3JlLXNwbGFzaHNjcmVlbjoxLjAuMSIpCiAgICBpbXBsZW1lbnRhdGlvbigiY29tLmZhc3RlcnhtbC5qYWNrc29uLm1vZHVsZTpqYWNrc29uLW1vZHVsZS1rb3RsaW46Mi4xNy4yIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC53aW5kb3c6d2luZG93OjEuMy4wIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5zd2lwZXJlZnJlc2hsYXlvdXQ6c3dpcGVyZWZyZXNobGF5b3V0OjEuMS4wIikKICAgIGltcGxlbWVudGF0aW9uKCJvcmcuY29tbW9ubWFyazpjb21tb25tYXJrOjAuMjIuMCIpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHgubmF2aWdhdGlvbjpuYXZpZ2F0aW9uLWZyYWdtZW50LWt0eDoyLjguOSIpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHgubmF2aWdhdGlvbjpuYXZpZ2F0aW9uLXVpLWt0eDoyLjguOSIpCiAgICBpbXBsZW1lbnRhdGlvbigiaW5mby5kZWJhdHR5OmphdmEtc3RyaW5nLXNpbWlsYXJpdHk6Mi4wLjAiKQogICAgaW1wbGVtZW50YXRpb24oIm9yZy5qZXRicmFpbnMua290bGlueDprb3RsaW54LXNlcmlhbGl6YXRpb24tanNvbjoxLjYuMyIpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguY29tcG9zZS51aTp1aS1ncmFwaGljcy1hbmRyb2lkOjEuNy44IikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5jb21wb3NlLnVpOnVpLXRleHQtYW5kcm9pZDoxLjcuOCIpCiAgICBpbXBsZW1lbnRhdGlvbigibmV0LnN3aWZ0emVyLnNlbXZlcjpzZW12ZXI6Mi4wLjAiKQp9CgpmdW4gcnVuR2l0Q29tbWFuZChjb21tYW5kOiBMaXN0PFN0cmluZz4pOiBTdHJpbmcgewogICAgcmV0dXJuIHRyeSB7CiAgICAgICAgUHJvY2Vzc0J1aWxkZXIoY29tbWFuZCkKICAgICAgICAgICAgLmRpcmVjdG9yeShwcm9qZWN0LnJvb3REaXIpCiAgICAgICAgICAgIC5yZWRpcmVjdE91dHB1dChQcm9jZXNzQnVpbGRlci5SZWRpcmVjdC5QSVBFKQogICAgICAgICAgICAucmVkaXJlY3RFcnJvcihQcm9jZXNzQnVpbGRlci5SZWRpcmVjdC5QSVBFKQogICAgICAgICAgICAuc3RhcnQoKQogICAgICAgICAgICAuaW5wdXRTdHJlYW0uYnVmZmVyZWRSZWFkZXIoKQogICAgICAgICAgICAudXNlIHsgaXQucmVhZFRleHQoKSB9CiAgICAgICAgICAgIC50cmltKCkKICAgIH0gY2F0Y2ggKGU6IEV4Y2VwdGlvbikgewogICAgICAgIGxvZ2dlci5lcnJvcigiQ2Fubm90IGZpbmQgZ2l0IikKICAgICAgICAiIgogICAgfQp9CgpmdW4gZ2V0R2l0VmVyc2lvbigpOiBTdHJpbmcgewogICAgdmFsIGdpdFZlcnNpb24gPSBydW5HaXRDb21tYW5kKAogICAgICAgIGxpc3RPZigKICAgICAgICAgICAgImdpdCIsCiAgICAgICAgICAgICJkZXNjcmliZSIsCiAgICAgICAgICAgICItLWFsd2F5cyIsCiAgICAgICAgICAgICItLWxvbmciCiAgICAgICAgKQogICAgKS5yZXBsYWNlKFJlZ2V4KCIoLTApPy1bXi1dKyQiKSwgIiIpCiAgICB2YWwgdmVyc2lvbk5hbWUgPSBpZiAoU3lzdGVtLmdldGVudigiR0lUSFVCX0FDVElPTlMiKSAhPSBudWxsKSB7CiAgICAgICAgU3lzdGVtLmdldGVudigiR0lUX1RBR19OQU1FIikgPzogZ2l0VmVyc2lvbgogICAgfSBlbHNlIHsKICAgICAgICBnaXRWZXJzaW9uCiAgICB9CiAgICByZXR1cm4gdmVyc2lvbk5hbWUuaWZFbXB0eSB7ICIwLjAiIH0KfQoKYWZ0ZXJFdmFsdWF0ZSB7CiAgICB2YWwgYXJ0aWZhY3RzRGlyID0gbGF5b3V0LnByb2plY3REaXJlY3RvcnkuZGlyKCIke2VkZW5EaXJ9L2FydGlmYWN0cyIpCiAgICB2YWwgb3V0cHV0c0RpciA9IGxheW91dC5idWlsZERpcmVjdG9yeS5kaXIoIm91dHB1dHMiKS5nZXQoKQoKICAgIGFuZHJvaWQuYXBwbGljYXRpb25WYXJpYW50cy5mb3JFYWNoIHsgdmFyaWFudCAtPgogICAgICAgIHZhbCB2YXJpYW50TmFtZSA9IHZhcmlhbnQubmFtZQogICAgICAgIHZhbCB2YXJpYW50VGFzayA9IHZhcmlhbnROYW1lLnJlcGxhY2VGaXJzdENoYXIgeyBpdC51cHBlcmNhc2VDaGFyKCkgfQoKICAgICAgICB2YWwgZmxhdm9yID0gdmFyaWFudC5mbGF2b3JOYW1lCiAgICAgICAgdmFsIHR5cGUgPSB2YXJpYW50LmJ1aWxkVHlwZS5uYW1lCgogICAgICAgIHZhbCBiYXNlTmFtZSA9ICJhcHAtJGZsYXZvci0kdHlwZSIKCiAgICAgICAgdmFsIGFwa0ZpbGUgPSBvdXRwdXRzRGlyLmZpbGUoImFway8kZmxhdm9yLyR0eXBlLyRiYXNlTmFtZS5hcGsiKQogICAgICAgIHZhbCBhYWJGaWxlID0gb3V0cHV0c0Rpci5maWxlKCJidW5kbGUvJHZhcmlhbnROYW1lLyRiYXNlTmFtZS5hYWIiKQoKICAgICAgICB2YWwgdGFza05hbWUgPSAiY29weSR7dmFyaWFudFRhc2t9T3V0cHV0cyIKCiAgICAgICAgdGFza3MucmVnaXN0ZXI8Q29weT4odGFza05hbWUpIHsKICAgICAgICAgICAgZ3JvdXAgPSAicHVibGlzaGluZyIKICAgICAgICAgICAgZGVzY3JpcHRpb24gPSAiQ29weSBBUEsgYW5kIEFBQiBmb3IgJHZhcmlhbnROYW1lIHRvICRhcnRpZmFjdHNEaXIiCgogICAgICAgICAgICBmcm9tKGFwa0ZpbGUpCiAgICAgICAgICAgIGZyb20oYWFiRmlsZSkKICAgICAgICAgICAgaW50byhhcnRpZmFjdHNEaXIpCgogICAgICAgICAgICBkZXBlbmRzT24oImFzc2VtYmxlJHt2YXJpYW50VGFza30iKQogICAgICAgICAgICBkZXBlbmRzT24oImJ1bmRsZSR7dmFyaWFudFRhc2t9IikKICAgICAgICB9CiAgICB9Cn0K
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// SPDX-FileCopyrightText: Copyright yuzu/Citra Emulator Project
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// import android.annotation.SuppressLint
+import kotlin.collections.setOf
+import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+import org.gradle.api.tasks.Copy
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("kotlin-parcelize")
+    kotlin("plugin.serialization") version "1.9.20"
+    id("androidx.navigation.safeargs.kotlin")
+    id("org.jlleitschuh.gradle.ktlint") version "11.4.0"
+    id("com.github.triplet.play") version "3.8.6"
+    id("idea")
+}
+
+/**
+ * Use the number of seconds/10 since Jan 1 2016 as the versionCode.
+ * This lets us upload a new build at most every 10 seconds for the
+ * next 680 years.
+ */
+val autoVersion = (((System.currentTimeMillis() / 1000) - 1451606400) / 10).toInt()
+
+val edenDir = project(":Eden").projectDir
+
+@Suppress("UnstableApiUsage")
+android {
+    namespace = "org.yuzu.yuzu_emu"
+
+    compileSdkVersion = "android-36"
+    ndkVersion = "30.0.16248370"
+
+    val isNightly =
+        providers.gradleProperty("nightly").orNull?.toBooleanStrictOrNull() ?: false
+
+    buildFeatures {
+        viewBinding = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    packaging {
+        // This is necessary for libadrenotools custom driver loading
+        jniLibs.useLegacyPackaging = true
+    }
+
+    androidResources {
+        generateLocaleConfig = true
+    }
+
+    defaultConfig {
+        applicationId = "dev.eden.eden_emulator"
+        minSdk = 24
+        targetSdk = 36
+        versionName = getGitVersion()
+        versionCode = autoVersion
+
+        externalNativeBuild {
+            cmake {
+                val extraCMakeArgs =
+                    (project.findProperty("YUZU_ANDROID_ARGS") as String?)?.split("\\s+".toRegex())
+                        ?: emptyList()
+
+                arguments.addAll(
+                    listOf(
+                        "-DENABLE_QT=0", // Don't use QT
+                        "-DENABLE_WEB_SERVICE=1", // Enable web service
+                        "-DANDROID_ARM_NEON=true", // cryptopp requires Neon to work
+                        "-DCPMUTIL_FORCE_BUNDLED=ON",
+                        "-DYUZU_USE_BUNDLED_FFMPEG=ON",
+                        "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON",
+                        "-DBUILD_TESTING=OFF",
+                        "-DYUZU_TESTS=OFF",
+                        "-DDYNARMIC_TESTS=OFF",
+                        *extraCMakeArgs.toTypedArray()
+                    )
+                )
+
+                if (isNightly) {
+                    arguments.addAll(listOf(
+                        "-DENABLE_UPDATE_CHECKER=ON",
+                        "-DNIGHTLY_BUILD=ON",
+                    ))
+                }
+
+                abiFilters("arm64-v8a")
+            }
+        }
+    }
+
+    val keystoreFile = System.getenv("ANDROID_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystoreFile != null) {
+            create("release") {
+                storeFile = file(keystoreFile)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASS")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEYSTORE_PASS")
+            }
+        }
+        create("default") {
+            storeFile = file("$projectDir/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
+    // The app name is constructed with the appNameSuffix and appNameBase manifest placeholders
+    // suffix is used for build type--remember to include a space beforehand
+
+    // Define build types, which are orthogonal to product flavors.
+    buildTypes {
+        // Signed by release key, allowing for upload to Play Store.
+        release {
+            signingConfig = if (keystoreFile != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("default")
+            }
+
+            if (isNightly) {
+                applicationIdSuffix = ".nightly"
+                manifestPlaceholders += mapOf("appNameSuffix" to " Nightly")
+            } else {
+                manifestPlaceholders += mapOf("appNameSuffix" to "")
+            }
+
+            isMinifyEnabled = true
+            isDebuggable = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+
+        // builds a release build that doesn't need signing
+        // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
+        register("relWithDebInfo") {
+            manifestPlaceholders += mapOf("appNameSuffix" to " Debug Release")
+            isDefault = true
+            signingConfig = signingConfigs.getByName("default")
+            isDebuggable = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+
+            versionNameSuffix = "-relWithDebInfo"
+            applicationIdSuffix = ".relWithDebInfo"
+            isJniDebuggable = true
+        }
+
+        // Signed by debug key disallowing distribution on Play Store.
+        // Attaches 'debug' suffix to version and package name, allowing installation alongside the release build.
+        debug {
+            manifestPlaceholders += mapOf("appNameSuffix" to " Debug")
+            signingConfig = signingConfigs.getByName("default")
+            isDebuggable = true
+            isJniDebuggable = true
+            versionNameSuffix = "-debug"
+            applicationIdSuffix = ".debug"
+        }
+    }
+
+    // appNameBase is used for the primary identifier
+    // this should be "Eden <flavorName>"
+    flavorDimensions.add("version")
+    productFlavors {
+        create("mainline") {
+            manifestPlaceholders += mapOf("appNameBase" to "Eden")
+            dimension = "version"
+            isDefault = true
+            minSdk = 33
+
+            // Fork build: distinct package so it installs alongside official Eden.
+            applicationId = "dev.eden.eden_emulator.bgfill"
+            resValue("string", "app_name_suffixed", "Eden BG Fill")
+
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
+
+        create("genshinSpoof") {
+            manifestPlaceholders += mapOf("appNameBase" to "Eden Optimized")
+            dimension = "version"
+            minSdk = 35
+            resValue("string", "app_name_suffixed", "Eden Optimized")
+            applicationId = "com.miHoYo.Yuanshen"
+
+            externalNativeBuild {
+                cmake {
+                    arguments.add("-DGENSHIN_SPOOF=ON")
+                }
+            }
+
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
+
+        create("legacy") {
+            manifestPlaceholders += mapOf("appNameBase" to "Eden Legacy")
+            dimension = "version"
+            minSdk = 29
+            resValue("string", "app_name_suffixed", "Eden Legacy")
+            applicationId = "dev.legacy.eden_emulator"
+
+            externalNativeBuild {
+                cmake {
+                    arguments.add("-DYUZU_LEGACY=ON")
+                }
+            }
+
+            sourceSets {
+                getByName("legacy") {
+                    res.srcDirs("src/main/legacy")
+                }
+            }
+
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
+        }
+
+        create("chromeOS") {
+            manifestPlaceholders += mapOf("appNameBase" to "Eden ChromeOS")
+            dimension = "version"
+            resValue("string", "app_name_suffixed", "Eden ChromeOS")
+
+            ndk {
+                abiFilters += listOf("x86_64")
+            }
+
+            externalNativeBuild {
+                cmake {
+                    abiFilters("x86_64")
+                }
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            version = "3.31.6"
+            path = file("${edenDir}/CMakeLists.txt")
+        }
+    }
+
+    productFlavors.all {
+        val currentName = manifestPlaceholders["appNameBase"] as? String ?: "Eden"
+        val suffix = if (isNightly) " Nightly" else ""
+
+        // apply nightly suffix I/A
+        resValue("string", "app_name_suffixed", "$currentName$suffix")
+        resValue("string", "app_name", "Eden$suffix")
+    }
+
+    sourceSets {
+        named("main") {
+            java.srcDir("${edenDir}/externals/generated/sdl/java")
+            kotlin.srcDir("${edenDir}/externals/generated/sdl/java")
+        }
+    }
+}
+
+idea {
+    module {
+        // Inclusion to exclude build/ dir from non-Android
+        excludeDirs.add(file("${edenDir}/build"))
+
+        // also exclude CPM cache from automatic indexing
+        excludeDirs.add(file("${edenDir}/.cache"))
+    }
+}
+
+tasks.register<Delete>("ktlintReset", fun Delete.() {
+    delete(File(layout.buildDirectory.toString() + File.separator + "intermediates/ktLint"))
+})
+
+val showFormatHelp = {
+    logger.lifecycle(
+        "If this check fails, please try running \"gradlew ktlintFormat\" for automatic " +
+                "codestyle fixes"
+    )
+}
+tasks.getByPath("ktlintKotlinScriptCheck").doFirst { showFormatHelp.invoke() }
+tasks.getByPath("ktlintMainSourceSetCheck").doFirst { showFormatHelp.invoke() }
+tasks.getByPath("loadKtlintReporters").dependsOn("ktlintReset")
+
+ktlint {
+    version.set("0.47.1")
+    android.set(true)
+    ignoreFailures.set(false)
+    disabledRules.set(
+        setOf(
+            "no-wildcard-imports",
+            "package-name",
+            "import-ordering"
+        )
+    )
+    reporters {
+        reporter(ReporterType.CHECKSTYLE)
+    }
+}
+
+play {
+    val keyPath = System.getenv("SERVICE_ACCOUNT_KEY_PATH")
+    if (keyPath != null) {
+        serviceAccountCredentials.set(File(keyPath))
+    }
+    track.set(System.getenv("STORE_TRACK") ?: "internal")
+    releaseStatus.set(ReleaseStatus.COMPLETED)
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+    implementation("androidx.fragment:fragment-ktx:1.8.6")
+    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.preference:preference-ktx:1.2.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("io.coil-kt:coil:2.2.2")
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.17.2")
+    implementation("androidx.window:window:1.3.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("org.commonmark:commonmark:0.22.0")
+    implementation("androidx.navigation:navigation-fragment-ktx:2.8.9")
+    implementation("androidx.navigation:navigation-ui-ktx:2.8.9")
+    implementation("info.debatty:java-string-similarity:2.0.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+    implementation("androidx.compose.ui:ui-graphics-android:1.7.8")
+    implementation("androidx.compose.ui:ui-text-android:1.7.8")
+    implementation("net.swiftzer.semver:semver:2.0.0")
+}
+
+fun runGitCommand(command: List<String>): String {
+    return try {
+        ProcessBuilder(command)
+            .directory(project.rootDir)
+            .redirectOutput(ProcessBuilder.Redirect.PIPE)
+            .redirectError(ProcessBuilder.Redirect.PIPE)
+            .start()
+            .inputStream.bufferedReader()
+            .use { it.readText() }
+            .trim()
+    } catch (e: Exception) {
+        logger.error("Cannot find git")
+        ""
+    }
+}
+
+fun getGitVersion(): String {
+    val gitVersion = runGitCommand(
+        listOf(
+            "git",
+            "describe",
+            "--always",
+            "--long"
+        )
+    ).replace(Regex("(-0)?-[^-]+$"), "")
+    val versionName = if (System.getenv("GITHUB_ACTIONS") != null) {
+        System.getenv("GIT_TAG_NAME") ?: gitVersion
+    } else {
+        gitVersion
+    }
+    return versionName.ifEmpty { "0.0" }
+}
+
+afterEvaluate {
+    val artifactsDir = layout.projectDirectory.dir("${edenDir}/artifacts")
+    val outputsDir = layout.buildDirectory.dir("outputs").get()
+
+    android.applicationVariants.forEach { variant ->
+        val variantName = variant.name
+        val variantTask = variantName.replaceFirstChar { it.uppercaseChar() }
+
+        val flavor = variant.flavorName
+        val type = variant.buildType.name
+
+        val baseName = "app-$flavor-$type"
+
+        val apkFile = outputsDir.file("apk/$flavor/$type/$baseName.apk")
+        val aabFile = outputsDir.file("bundle/$variantName/$baseName.aab")
+
+        val taskName = "copy${variantTask}Outputs"
+
+        tasks.register<Copy>(taskName) {
+            group = "publishing"
+            description = "Copy APK and AAB for $variantName to $artifactsDir"
+
+            from(apkFile)
+            from(aabFile)
+            into(artifactsDir)
+
+            dependsOn("assemble${variantTask}")
+            dependsOn("bundle${variantTask}")
+        }
+    }
+}
