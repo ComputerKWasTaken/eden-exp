@@ -83,7 +83,7 @@ private:
     vk::PipelineLayout fill_pipeline_layout;
     vk::Pipeline fill_pipeline;
 
-    // The blur pipeline behind the Ambient / Blur Fill modes (downsample +
+    // The blur pipeline behind the Blur / Colour modes (blur chain +
     // temporal smoothing), created on first use. The fill shader samples its
     // output through descriptor set 1; sets are kept per swapchain image so
     // an update never races a frame still on the GPU.

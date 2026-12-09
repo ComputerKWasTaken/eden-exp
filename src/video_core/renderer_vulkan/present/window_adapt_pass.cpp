@@ -84,23 +84,12 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         f32 fill_brightness = 1.0f;
         f32 fill_saturation = 1.0f;
         switch (fill_mode) {
-        case Settings::BackgroundFill::Ambient:
-            fill_brightness = 0.40f;
-            fill_saturation = 0.85f;
-            break;
-        case Settings::BackgroundFill::BlurFill:
-            fill_brightness = 0.60f;
-            break;
-        case Settings::BackgroundFill::Mirror:
+        case Settings::BackgroundFill::Blur:
+            // Brightness matched toward the foreground by default: a dim
+            // fill reads as another set of black bars.
             fill_brightness = 0.85f;
             break;
-        case Settings::BackgroundFill::EdgeStretch:
-            fill_brightness = 0.90f;
-            break;
-        case Settings::BackgroundFill::AdaptiveColour:
-            fill_brightness = 0.50f;
-            break;
-        case Settings::BackgroundFill::Gradient:
+        case Settings::BackgroundFill::Colour:
             fill_brightness = 1.0f;
             break;
         case Settings::BackgroundFill::Off:
@@ -118,11 +107,10 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f,
             static_cast<f32>(Settings::values.background_fill_brightness.GetValue()) / 100.0f,
             static_cast<f32>(Settings::values.background_fill_saturation.GetValue()) / 100.0f,
-            static_cast<f32>(Settings::values.background_fill_seam_blend.GetValue()) / 100.0f};
+            0.0f};
         fill_push.tuning2 = {
             static_cast<f32>(Settings::values.background_fill_edge_fade.GetValue()) / 100.0f,
-            static_cast<f32>(Settings::values.background_fill_opacity.GetValue()) / 100.0f, 0.0f,
-            0.0f};
+            0.0f, 0.0f, 0.0f};
         fill_push.bg_color = {Settings::values.bg_red.GetValue() / 255.0f,
                               Settings::values.bg_green.GetValue() / 255.0f,
                               Settings::values.bg_blue.GetValue() / 255.0f, 1.0f};
@@ -158,11 +146,15 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         const auto& crop = layers.front().GetCropRect();
         fill_push.crop_rect = {crop.left, crop.top, crop.right, crop.bottom};
 
-        // The blur pipeline serves the living modes (Ambient, Blur Fill).
-        // Other modes leave set 1 pointing at layer 0's image, unsampled.
+        // The blur pipeline serves Blur (strength above zero) and Colour.
+        // Blur at 0% skips it entirely: the shader mirrors the sharp image.
+        // Other cases leave set 1 pointing at layer 0's image, unsampled.
         VkImageView blur_view = layers.front().GetPresentImageView();
-        const bool use_blur_pipeline = fill_mode == Settings::BackgroundFill::Ambient ||
-                                       fill_mode == Settings::BackgroundFill::BlurFill;
+        const f32 blur_strength =
+            static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f;
+        const bool use_blur_pipeline =
+            fill_mode == Settings::BackgroundFill::Colour ||
+            (fill_mode == Settings::BackgroundFill::Blur && blur_strength > 0.0f);
         if (use_blur_pipeline) {
             if (!fill_blur) {
                 fill_blur.emplace(device, memory_allocator);
@@ -174,10 +166,17 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
                 .width = static_cast<u32>(layout.screen.right - layout.screen.left),
                 .height = static_cast<u32>(layout.screen.bottom - layout.screen.top),
             };
-            const f32 blur_strength =
-                static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f;
-            const f32 radius = (fill_mode == Settings::BackgroundFill::Ambient ? 64.0f : 24.0f) *
-                               blur_strength;
+            const auto quality = Settings::values.background_fill_blur_quality.GetValue();
+            // Strength means radius texels for the Fast gaussian, and the
+            // Kawase offset scale for the Balanced / Quality chains. Colour
+            // always blurs hard: it only keeps the colour of the image.
+            f32 strength;
+            if (quality == Settings::BackgroundFillQuality::Fast) {
+                strength = fill_mode == Settings::BackgroundFill::Colour ? 96.0f
+                                                                          : 24.0f * blur_strength;
+            } else {
+                strength = fill_mode == Settings::BackgroundFill::Colour ? 1.5f : blur_strength;
+            }
             const f32 smoothing =
                 static_cast<f32>(Settings::values.background_fill_motion_smoothing.GetValue()) /
                 100.0f;
@@ -185,7 +184,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             blur_view = fill_blur->Draw(device, scheduler, image_index,
                                         layers.front().GetPresentImage(),
                                         layers.front().GetPresentImageView(), content_extent,
-                                        crop, radius, alpha);
+                                        crop, strength, alpha, static_cast<u32>(quality));
             fill_push.params[3] = 1.0f;
             fill_history_live = true;
         } else {

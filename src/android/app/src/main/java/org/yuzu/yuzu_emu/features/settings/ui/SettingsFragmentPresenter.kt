@@ -585,19 +585,14 @@ class SettingsFragmentPresenter(
             add(IntSetting.RENDERER_BACKGROUND_FILL.key)
             if (isBackgroundFillEnabled()) {
                 val fillMode = getBackgroundFillMode()
-                if (fillMode in 1..2) {
+                if (fillMode == 1) {
                     add(IntSetting.BACKGROUND_FILL_BLUR.key)
+                    add(IntSetting.BACKGROUND_FILL_BLUR_QUALITY.key)
                 }
                 add(IntSetting.BACKGROUND_FILL_BRIGHTNESS.key)
                 add(IntSetting.BACKGROUND_FILL_SATURATION.key)
-                if (fillMode in 1..4) {
-                    add(IntSetting.BACKGROUND_FILL_SEAM_BLEND.key)
-                }
-                if (fillMode in 1..2) {
-                    add(IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING.key)
-                }
+                add(IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING.key)
                 add(IntSetting.BACKGROUND_FILL_EDGE_FADE.key)
-                add(IntSetting.BACKGROUND_FILL_OPACITY.key)
             }
             add(IntSetting.VERTICAL_ALIGNMENT.key)
             add(BooleanSetting.PICTURE_IN_PICTURE.key)

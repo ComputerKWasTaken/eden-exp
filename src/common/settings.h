@@ -457,13 +457,12 @@ struct Values {
                                                             true};
 
     // Background fill tuning, read per frame by the present pass. All are
-    // percentages: blur scales the per-mode blur radius, brightness and
-    // saturation scale the per-mode colour treatment, and seam blend is the
-    // width of the crossfade into the fill at the emulated image's edge, as
-    // a percentage of the margin's size.
+    // percentages: blur scales the blur radius (0 = a sharp mirror of the
+    // image), brightness and saturation scale the per-mode colour
+    // treatment, and edge fade darkens the fill toward the window's edge.
     SwitchableSetting<int, true> background_fill_blur{linkage,
                                                       100,
-                                                      25,
+                                                      0,
                                                       400,
                                                       "background_fill_blur",
                                                       Category::Renderer,
@@ -491,16 +490,6 @@ struct Values {
                                                                 Specialization::Percentage,
                                                             true,
                                                             true};
-    SwitchableSetting<int, true> background_fill_seam_blend{linkage,
-                                                            35,
-                                                            0,
-                                                            100,
-                                                            "background_fill_seam_blend",
-                                                            Category::Renderer,
-                                                            Specialization::Scalar |
-                                                                Specialization::Percentage,
-                                                            true,
-                                                            true};
     SwitchableSetting<int, true> background_fill_edge_fade{linkage,
                                                            25,
                                                            0,
@@ -511,19 +500,9 @@ struct Values {
                                                                Specialization::Percentage,
                                                            true,
                                                            true};
-    SwitchableSetting<int, true> background_fill_opacity{linkage,
-                                                         100,
-                                                         0,
-                                                         100,
-                                                         "background_fill_opacity",
-                                                         Category::Renderer,
-                                                         Specialization::Scalar |
-                                                             Specialization::Percentage,
-                                                         true,
-                                                         true};
-    // Temporal smoothing for the living fill modes (Ambient, Blur Fill):
-    // how strongly the fill's history texture resists the current frame.
-    // 0 = the fill tracks the game instantly, 100 = it barely moves.
+    // Temporal smoothing for the fill: how strongly the history texture
+    // resists the current frame. 0 = the fill tracks the game instantly,
+    // 100 = it barely moves. For Colour it is the colour's change rate.
     SwitchableSetting<int, true> background_fill_motion_smoothing{linkage,
                                                                   60,
                                                                   0,
@@ -534,6 +513,17 @@ struct Values {
                                                                       Specialization::Percentage,
                                                                   true,
                                                                   true};
+    // Blur pipeline quality: Fast is a single downsample + gaussian,
+    // Balanced and Quality are dual-Kawase chains (Quality runs more
+    // iterations at a higher intermediate resolution).
+    SwitchableSetting<BackgroundFillQuality, true> background_fill_blur_quality{
+        linkage,
+        BackgroundFillQuality::Balanced,
+        "background_fill_blur_quality",
+        Category::Renderer,
+        Specialization::Default,
+        true,
+        true};
 
     SwitchableSetting<AntiAliasing> anti_aliasing{linkage,
                                                   AntiAliasing::None,

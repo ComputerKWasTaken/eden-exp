@@ -1367,14 +1367,21 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
 
             val fillMode = IntSetting.RENDERER_BACKGROUND_FILL.getInt()
             if (fillMode != 0) {
-                if (fillMode in 1..2) {
+                if (fillMode == 1) {
                     quickSettings.addSliderSetting(
                         R.string.background_fill_blur_strength,
                         container,
                         IntSetting.BACKGROUND_FILL_BLUR,
-                        minValue = 25,
+                        minValue = 0,
                         maxValue = 400,
                         units = "%"
+                    )
+                    quickSettings.addIntSetting(
+                        R.string.background_fill_blur_quality,
+                        container,
+                        IntSetting.BACKGROUND_FILL_BLUR_QUALITY,
+                        R.array.rendererBackgroundFillBlurQualityNames,
+                        R.array.rendererBackgroundFillBlurQualityValues
                     )
                 }
                 quickSettings.addSliderSetting(
@@ -1393,38 +1400,18 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     maxValue = 200,
                     units = "%"
                 )
-                if (fillMode in 1..4) {
-                    quickSettings.addSliderSetting(
-                        R.string.background_fill_seam_blend,
-                        container,
-                        IntSetting.BACKGROUND_FILL_SEAM_BLEND,
-                        minValue = 0,
-                        maxValue = 100,
-                        units = "%"
-                    )
-                }
-                if (fillMode in 1..2) {
-                    quickSettings.addSliderSetting(
-                        R.string.background_fill_motion_smoothing,
-                        container,
-                        IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING,
-                        minValue = 0,
-                        maxValue = 100,
-                        units = "%"
-                    )
-                }
                 quickSettings.addSliderSetting(
-                    R.string.background_fill_edge_fade,
+                    R.string.background_fill_motion_smoothing,
                     container,
-                    IntSetting.BACKGROUND_FILL_EDGE_FADE,
+                    IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING,
                     minValue = 0,
                     maxValue = 100,
                     units = "%"
                 )
                 quickSettings.addSliderSetting(
-                    R.string.background_fill_opacity,
+                    R.string.background_fill_edge_fade,
                     container,
-                    IntSetting.BACKGROUND_FILL_OPACITY,
+                    IntSetting.BACKGROUND_FILL_EDGE_FADE,
                     minValue = 0,
                     maxValue = 100,
                     units = "%"

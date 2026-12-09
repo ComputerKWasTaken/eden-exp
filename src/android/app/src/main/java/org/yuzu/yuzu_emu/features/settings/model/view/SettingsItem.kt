@@ -721,6 +721,7 @@ abstract class SettingsItem(
                 SingleChoiceSetting(
                     IntSetting.RENDERER_BACKGROUND_FILL,
                     titleId = R.string.renderer_background_fill,
+                    descriptionId = R.string.background_fill_description,
                     choicesId = R.array.rendererBackgroundFillNames,
                     valuesId = R.array.rendererBackgroundFillValues
                 )
@@ -730,9 +731,17 @@ abstract class SettingsItem(
                     IntSetting.BACKGROUND_FILL_BLUR,
                     titleId = R.string.background_fill_blur_strength,
                     descriptionId = R.string.background_fill_blur_strength_description,
-                    min = 25,
+                    min = 0,
                     max = 400,
                     units = "%"
+                )
+            )
+            put(
+                SingleChoiceSetting(
+                    IntSetting.BACKGROUND_FILL_BLUR_QUALITY,
+                    titleId = R.string.background_fill_blur_quality,
+                    choicesId = R.array.rendererBackgroundFillBlurQualityNames,
+                    valuesId = R.array.rendererBackgroundFillBlurQualityValues
                 )
             )
             put(
@@ -757,16 +766,6 @@ abstract class SettingsItem(
             )
             put(
                 SliderSetting(
-                    IntSetting.BACKGROUND_FILL_SEAM_BLEND,
-                    titleId = R.string.background_fill_seam_blend,
-                    descriptionId = R.string.background_fill_seam_blend_description,
-                    min = 0,
-                    max = 100,
-                    units = "%"
-                )
-            )
-            put(
-                SliderSetting(
                     IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING,
                     titleId = R.string.background_fill_motion_smoothing,
                     descriptionId = R.string.background_fill_motion_smoothing_description,
@@ -780,16 +779,6 @@ abstract class SettingsItem(
                     IntSetting.BACKGROUND_FILL_EDGE_FADE,
                     titleId = R.string.background_fill_edge_fade,
                     descriptionId = R.string.background_fill_edge_fade_description,
-                    min = 0,
-                    max = 100,
-                    units = "%"
-                )
-            )
-            put(
-                SliderSetting(
-                    IntSetting.BACKGROUND_FILL_OPACITY,
-                    titleId = R.string.background_fill_opacity,
-                    descriptionId = R.string.background_fill_opacity_description,
                     min = 0,
                     max = 100,
                     units = "%"

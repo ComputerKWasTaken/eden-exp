@@ -265,22 +265,26 @@
 
     <string-array name="rendererBackgroundFillNames">
         <item>@string/background_fill_off</item>
-        <item>@string/background_fill_ambient</item>
-        <item>@string/background_fill_blur</item>
-        <item>@string/background_fill_mirror</item>
-        <item>@string/background_fill_edge_stretch</item>
-        <item>@string/background_fill_adaptive_colour</item>
-        <item>@string/background_fill_gradient</item>
+        <item>@string/background_fill_mode_blur</item>
+        <item>@string/background_fill_mode_colour</item>
     </string-array>
 
     <integer-array name="rendererBackgroundFillValues">
         <item>0</item>
         <item>1</item>
         <item>2</item>
-        <item>3</item>
-        <item>4</item>
-        <item>5</item>
-        <item>6</item>
+    </integer-array>
+
+    <string-array name="rendererBackgroundFillBlurQualityNames">
+        <item>@string/background_fill_quality_fast</item>
+        <item>@string/background_fill_quality_balanced</item>
+        <item>@string/background_fill_quality_quality</item>
+    </string-array>
+
+    <integer-array name="rendererBackgroundFillBlurQualityValues">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
     </integer-array>
 
     <string-array name="rendererScalingFilterNames">
