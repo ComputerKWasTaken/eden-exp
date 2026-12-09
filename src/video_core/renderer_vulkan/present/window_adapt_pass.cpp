@@ -82,11 +82,11 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     FillPushConstants fill_push{};
     {
         f32 fill_brightness = 1.0f;
-        f32 fill_desaturation = 0.0f;
+        f32 fill_saturation = 1.0f;
         switch (fill_mode) {
         case Settings::BackgroundFill::Ambient:
             fill_brightness = 0.40f;
-            fill_desaturation = 0.15f;
+            fill_saturation = 0.85f;
             break;
         case Settings::BackgroundFill::BlurFill:
             fill_brightness = 0.60f;
@@ -110,7 +110,19 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
                                 static_cast<f32>(layout.screen.right) * inv_width,
                                 static_cast<f32>(layout.screen.bottom) * inv_height};
         fill_push.params = {static_cast<f32>(static_cast<u32>(fill_mode)), fill_brightness,
-                            fill_desaturation, 0.0f};
+                            fill_saturation, 0.0f};
+        fill_push.tuning = {
+            static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f,
+            static_cast<f32>(Settings::values.background_fill_brightness.GetValue()) / 100.0f,
+            static_cast<f32>(Settings::values.background_fill_saturation.GetValue()) / 100.0f,
+            static_cast<f32>(Settings::values.background_fill_seam_blend.GetValue()) / 100.0f};
+        fill_push.tuning2 = {
+            static_cast<f32>(Settings::values.background_fill_edge_fade.GetValue()) / 100.0f,
+            static_cast<f32>(Settings::values.background_fill_opacity.GetValue()) / 100.0f, 0.0f,
+            0.0f};
+        fill_push.bg_color = {Settings::values.bg_red.GetValue() / 255.0f,
+                              Settings::values.bg_green.GetValue() / 255.0f,
+                              Settings::values.bg_blue.GetValue() / 255.0f, 1.0f};
     }
     const VkPipelineLayout fill_graphics_layout{*fill_pipeline_layout};
     const VkPipeline fill_graphics_pipeline{*fill_pipeline};

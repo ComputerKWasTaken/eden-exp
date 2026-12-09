@@ -456,6 +456,72 @@ struct Values {
                                                             true,
                                                             true};
 
+    // Background fill tuning, read per frame by the present pass. All are
+    // percentages: blur scales the per-mode blur radius, brightness and
+    // saturation scale the per-mode colour treatment, and seam blend is the
+    // width of the crossfade into the fill at the emulated image's edge, as
+    // a percentage of the margin's size.
+    SwitchableSetting<int, true> background_fill_blur{linkage,
+                                                      100,
+                                                      25,
+                                                      400,
+                                                      "background_fill_blur",
+                                                      Category::Renderer,
+                                                      Specialization::Scalar |
+                                                          Specialization::Percentage,
+                                                      true,
+                                                      true};
+    SwitchableSetting<int, true> background_fill_brightness{linkage,
+                                                            100,
+                                                            0,
+                                                            200,
+                                                            "background_fill_brightness",
+                                                            Category::Renderer,
+                                                            Specialization::Scalar |
+                                                                Specialization::Percentage,
+                                                            true,
+                                                            true};
+    SwitchableSetting<int, true> background_fill_saturation{linkage,
+                                                            100,
+                                                            0,
+                                                            200,
+                                                            "background_fill_saturation",
+                                                            Category::Renderer,
+                                                            Specialization::Scalar |
+                                                                Specialization::Percentage,
+                                                            true,
+                                                            true};
+    SwitchableSetting<int, true> background_fill_seam_blend{linkage,
+                                                            35,
+                                                            0,
+                                                            100,
+                                                            "background_fill_seam_blend",
+                                                            Category::Renderer,
+                                                            Specialization::Scalar |
+                                                                Specialization::Percentage,
+                                                            true,
+                                                            true};
+    SwitchableSetting<int, true> background_fill_edge_fade{linkage,
+                                                           25,
+                                                           0,
+                                                           100,
+                                                           "background_fill_edge_fade",
+                                                           Category::Renderer,
+                                                           Specialization::Scalar |
+                                                               Specialization::Percentage,
+                                                           true,
+                                                           true};
+    SwitchableSetting<int, true> background_fill_opacity{linkage,
+                                                         100,
+                                                         0,
+                                                         100,
+                                                         "background_fill_opacity",
+                                                         Category::Renderer,
+                                                         Specialization::Scalar |
+                                                             Specialization::Percentage,
+                                                         true,
+                                                         true};
+
     SwitchableSetting<AntiAliasing> anti_aliasing{linkage,
                                                   AntiAliasing::None,
                                                   "anti_aliasing",

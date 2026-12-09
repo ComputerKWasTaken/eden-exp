@@ -37,13 +37,20 @@ static_assert(sizeof(PresentPushConstants) <= 128, "Push constants are too large
 // window UV space (xy = top-left, zw = bottom-right), crop_rect holds layer
 // 0's crop in texture UV space (xy = top-left, zw = bottom-right), and params
 // holds the Settings::BackgroundFill mode in x, a brightness multiplier in y,
-// a desaturation amount in z, and w is unused.
+// a saturation factor in z, and w is unused. tuning holds the user tuning
+// settings as plain multipliers: x = blur strength, y = brightness,
+// z = saturation, w = seam blend width as a fraction of the margin. tuning2
+// holds x = edge fade strength, y = fill opacity, z/w unused. bg_color is
+// the renderer's background colour, which the opacity blends toward.
 struct FillPushConstants {
     std::array<f32, 4> inner_rect;
     std::array<f32, 4> crop_rect;
     std::array<f32, 4> params;
+    std::array<f32, 4> tuning;
+    std::array<f32, 4> tuning2;
+    std::array<f32, 4> bg_color;
 };
 
-static_assert(sizeof(FillPushConstants) == 48, "Fill push constants must be 48 bytes");
+static_assert(sizeof(FillPushConstants) == 96, "Fill push constants must be 96 bytes");
 
 } // namespace Vulkan

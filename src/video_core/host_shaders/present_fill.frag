@@ -19,11 +19,19 @@ layout (binding = 0) uniform sampler2D color_texture;
 //               applies this crop and the fill must apply it too, or it
 //               samples the stale/uninitialised surround.
 //   params:     x = mode (Settings::BackgroundFill value, 1..5 here),
-//               y = brightness multiplier, z = desaturation amount, w = unused.
+//               y = per-mode brightness, z = per-mode saturation, w = unused.
+//   tuning:     user tuning as plain multipliers: x = blur strength,
+//               y = brightness, z = saturation, w = seam blend width as a
+//               fraction of the margin's size (0 = hard seam).
+//   tuning2:    x = edge fade strength, y = fill opacity, z/w unused.
+//   bg_color:   the renderer's background colour; opacity blends toward it.
 layout (push_constant) uniform FillConstants {
     vec4 inner_rect;
     vec4 crop_rect;
     vec4 params;
+    vec4 tuning;
+    vec4 tuning2;
+    vec4 bg_color;
 };
 
 // Sample the emulated image at a coordinate in game space, where (0, 0) is
@@ -55,7 +63,7 @@ vec2 MirrorRepeat(vec2 uv) {
 // the image on reflected content.
 vec4 BlurSample(vec2 uv, float radius_texels) {
     vec2 content_size = vec2(textureSize(color_texture, 0)) * (crop_rect.zw - crop_rect.xy);
-    vec2 texel = radius_texels / content_size;
+    vec2 texel = (radius_texels * tuning.x) / content_size;
     vec4 sum = SampleGame(MirrorRepeat(uv)) * 0.25;
     sum += SampleGame(MirrorRepeat(uv + vec2(texel.x, 0.0))) * 0.125;
     sum += SampleGame(MirrorRepeat(uv - vec2(texel.x, 0.0))) * 0.125;
@@ -85,9 +93,9 @@ vec4 EdgeStripAverage(vec2 source_uv, bool horizontal) {
     return sum / 9.0;
 }
 
-vec3 Desaturate(vec3 c, float amount) {
+vec3 ApplySaturation(vec3 c, float saturation) {
     float luma = dot(c, vec3(0.299, 0.587, 0.114));
-    return mix(c, vec3(luma), amount);
+    return mix(vec3(luma), c, saturation);
 }
 
 void main() {
@@ -116,8 +124,9 @@ void main() {
         // TODO(phase 2): sample a persistent, temporally smoothed history
         // texture here (history = mix(history, frame, ~0.07) per frame) so
         // the glow lags the scene like YouTube's Ambient Mode. V1 is
-        // spatial-only: a much heavier blur, dimmed and desaturated.
-        fill = Desaturate(BlurSample(source_uv, 64.0).rgb, params.z);
+        // spatial-only: a much heavier blur, dimmed and desaturated via the
+        // per-mode saturation in params.z.
+        fill = BlurSample(source_uv, 64.0).rgb;
     } else if (mode == MODE_ADAPTIVE_COLOUR) {
         // V1 approximation: average the nearest edge strip rather than a
         // whole-frame average, so each margin follows its own side.
@@ -127,5 +136,40 @@ void main() {
         fill = SampleGame(MirrorRepeat(source_uv)).rgb;
     }
 
-    color = vec4(fill * params.y, 1.0);
+    // Distance from the seam into the margin, as a fraction of that
+    // margin's size: 0 at the emulated image's edge, 1 at the window edge.
+    // Drives both the seam blend and the edge fade.
+    float d = 1.0;
+    if (uv.x < inner_rect.x) {
+        d = min(d, (inner_rect.x - uv.x) / max(inner_rect.x, 1e-5));
+    }
+    if (uv.x > inner_rect.z) {
+        d = min(d, (uv.x - inner_rect.z) / max(1.0 - inner_rect.z, 1e-5));
+    }
+    if (uv.y < inner_rect.y) {
+        d = min(d, (inner_rect.y - uv.y) / max(inner_rect.y, 1e-5));
+    }
+    if (uv.y > inner_rect.w) {
+        d = min(d, (uv.y - inner_rect.w) / max(1.0 - inner_rect.w, 1e-5));
+    }
+
+    // Seam blend: right at the emulated image's edge, crossfade from the
+    // plain edge-extended image into the fill effect over tuning.w of the
+    // margin, so the join reads as a continuation instead of a hard line.
+    if (tuning.w > 0.0) {
+        vec3 edge = SampleGame(clamp(source_uv, 0.0, 1.0)).rgb;
+        fill = mix(edge, fill, clamp(d / tuning.w, 0.0, 1.0));
+    }
+
+    fill = ApplySaturation(fill, params.z * tuning.z);
+    fill *= params.y * tuning.y;
+
+    // Edge fade: darken toward the window edge so the margin recedes into
+    // the bezel instead of ending at full brightness against it.
+    fill *= 1.0 - tuning2.x * d;
+
+    // Opacity: blend the finished fill toward the background colour.
+    fill = mix(bg_color.rgb, fill, tuning2.y);
+
+    color = vec4(fill, 1.0);
 }
