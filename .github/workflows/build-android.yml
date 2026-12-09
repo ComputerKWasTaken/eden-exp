@@ -82,6 +82,14 @@ jobs:
           }
           GRADLE_EOF
 
+      - name: Install host build tools (glslangValidator)
+        # Eden's host_shaders step compiles GLSL to SPIR-V with
+        # glslangValidator; GitHub's ubuntu image does not ship it.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y glslang-tools
+          glslangValidator --version
+
       - name: Build APK (standard / Mainline, Release)
         env:
           CCACHE: 'false'
