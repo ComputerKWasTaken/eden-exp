@@ -31,6 +31,7 @@ enum class IntSetting(override val key: String) : AbstractIntSetting {
     RENDERER_BACKGROUND_FILL("background_fill"),
     BACKGROUND_FILL_BLUR("background_fill_blur"),
     BACKGROUND_FILL_BLUR_QUALITY("background_fill_blur_quality"),
+    BACKGROUND_FILL_COLOUR_WIDTH("background_fill_colour_width"),
     BACKGROUND_FILL_BRIGHTNESS("background_fill_brightness"),
     BACKGROUND_FILL_SATURATION("background_fill_saturation"),
     BACKGROUND_FILL_EDGE_FADE("background_fill_edge_fade"),

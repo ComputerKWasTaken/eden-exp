@@ -513,9 +513,9 @@ struct Values {
                                                                       Specialization::Percentage,
                                                                   true,
                                                                   true};
-    // Blur pipeline quality: Fast is a single downsample + gaussian,
-    // Balanced and Quality are dual-Kawase chains (Quality runs more
-    // iterations at a higher intermediate resolution).
+    // Blur pipeline quality: Fast is a single downsample + gaussian pass,
+    // Balanced and Quality are multi-scale gaussian tiers (Balanced works
+    // at a lower intermediate resolution than Quality).
     SwitchableSetting<BackgroundFillQuality, true> background_fill_blur_quality{
         linkage,
         BackgroundFillQuality::Balanced,
@@ -524,6 +524,18 @@ struct Values {
         Specialization::Default,
         true,
         true};
+    // Colour mode: how deep a strip of each edge the flat colour averages
+    // over, as a percentage of the content extent. Wider is steadier.
+    SwitchableSetting<int, true> background_fill_colour_width{linkage,
+                                                              8,
+                                                              1,
+                                                              25,
+                                                              "background_fill_colour_width",
+                                                              Category::Renderer,
+                                                              Specialization::Scalar |
+                                                                  Specialization::Percentage,
+                                                              true,
+                                                              true};
 
     SwitchableSetting<AntiAliasing> anti_aliasing{linkage,
                                                   AntiAliasing::None,

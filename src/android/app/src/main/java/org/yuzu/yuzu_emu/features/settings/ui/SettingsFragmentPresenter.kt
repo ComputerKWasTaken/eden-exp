@@ -589,6 +589,9 @@ class SettingsFragmentPresenter(
                     add(IntSetting.BACKGROUND_FILL_BLUR.key)
                     add(IntSetting.BACKGROUND_FILL_BLUR_QUALITY.key)
                 }
+                if (fillMode == 3) {
+                    add(IntSetting.BACKGROUND_FILL_COLOUR_WIDTH.key)
+                }
                 add(IntSetting.BACKGROUND_FILL_BRIGHTNESS.key)
                 add(IntSetting.BACKGROUND_FILL_SATURATION.key)
                 add(IntSetting.BACKGROUND_FILL_MOTION_SMOOTHING.key)

@@ -11,6 +11,7 @@
 #include "video_core/host_shaders/present_fill_vert_spv.h"
 #include "video_core/host_shaders/vulkan_present_frag_spv.h"
 #include "video_core/host_shaders/vulkan_present_vert_spv.h"
+#include "video_core/renderer_vulkan/present/fill_colour.h"
 #include "video_core/renderer_vulkan/present/layer.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
@@ -89,6 +90,9 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             // fill reads as another set of black bars.
             fill_brightness = 0.85f;
             break;
+        case Settings::BackgroundFill::Edge:
+            fill_brightness = 0.95f;
+            break;
         case Settings::BackgroundFill::Colour:
             fill_brightness = 1.0f;
             break;
@@ -139,6 +143,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     }
 
     VkDescriptorSet fill_blur_set{};
+    VkDescriptorSet fill_image_set{};
     if (draw_fill) {
         // Layer 0's crop, now that ConfigureDraw has settled it: the fill
         // samples the same image, whose emulated content may occupy only a
@@ -146,57 +151,93 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         const auto& crop = layers.front().GetCropRect();
         fill_push.crop_rect = {crop.left, crop.top, crop.right, crop.bottom};
 
-        // The blur pipeline serves Blur (strength above zero) and Colour.
-        // Blur at 0% skips it entirely: the shader mirrors the sharp image.
-        // Other cases leave set 1 pointing at layer 0's image, unsampled.
+        // Pipeline selection: the blur pipeline serves Blur (strength above
+        // zero) and Edge (fixed heavy strength); the colour pipeline serves
+        // Colour. Blur at 0% skips any pipeline entirely: the shader mirrors
+        // the sharp image. Other cases leave set 1 pointing at layer 0's
+        // image, unsampled. The two pipelines' histories are independent:
+        // whichever did not run this frame is not live.
         VkImageView blur_view = layers.front().GetPresentImageView();
         const f32 blur_strength =
             static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f;
+        const f32 smoothing =
+            static_cast<f32>(Settings::values.background_fill_motion_smoothing.GetValue()) /
+            100.0f;
+        const f32 alpha = 1.0f - 0.92f * smoothing;
+        const auto quality = Settings::values.background_fill_blur_quality.GetValue();
         const bool use_blur_pipeline =
-            fill_mode == Settings::BackgroundFill::Colour ||
+            fill_mode == Settings::BackgroundFill::Edge ||
             (fill_mode == Settings::BackgroundFill::Blur && blur_strength > 0.0f);
-        if (use_blur_pipeline) {
+        if (fill_mode == Settings::BackgroundFill::Colour) {
+            if (!fill_colour) {
+                fill_colour.emplace(device, memory_allocator);
+            }
+            if (!fill_colour_history_live) {
+                fill_colour->InvalidateHistory();
+            }
+            const f32 strip_fraction =
+                static_cast<f32>(Settings::values.background_fill_colour_width.GetValue()) /
+                100.0f;
+            blur_view = fill_colour->Draw(device, scheduler, image_index,
+                                          layers.front().GetPresentImage(),
+                                          layers.front().GetPresentImageView(), crop,
+                                          strip_fraction, alpha);
+            fill_push.params[3] = 1.0f;
+            fill_colour_history_live = true;
+            fill_history_live = false;
+        } else if (use_blur_pipeline) {
             if (!fill_blur) {
                 fill_blur.emplace(device, memory_allocator);
             }
-            if (!fill_history_live) {
+            if (!fill_history_live || fill_blur_last_mode != fill_mode) {
                 fill_blur->InvalidateHistory();
             }
+            fill_blur_last_mode = fill_mode;
             const VkExtent2D content_extent{
                 .width = static_cast<u32>(layout.screen.right - layout.screen.left),
                 .height = static_cast<u32>(layout.screen.bottom - layout.screen.top),
             };
-            const auto quality = Settings::values.background_fill_blur_quality.GetValue();
-            // Strength means radius texels for the Fast gaussian, and the
-            // Kawase offset scale for the Balanced / Quality chains. Colour
-            // always blurs hard: it only keeps the colour of the image.
+            // Strength means radius texels for the Fast tier, and the
+            // gaussian strength scale for the Balanced / Quality tiers.
+            // Edge always blurs hard: only the scene's edge colours survive.
             f32 strength;
-            if (quality == Settings::BackgroundFillQuality::Fast) {
-                strength = fill_mode == Settings::BackgroundFill::Colour ? 96.0f
-                                                                          : 24.0f * blur_strength;
+            if (fill_mode == Settings::BackgroundFill::Edge) {
+                strength = quality == Settings::BackgroundFillQuality::Fast ? 96.0f : 1.5f;
+            } else if (quality == Settings::BackgroundFillQuality::Fast) {
+                strength = 24.0f * blur_strength;
             } else {
-                strength = fill_mode == Settings::BackgroundFill::Colour ? 1.5f : blur_strength;
+                strength = blur_strength;
             }
-            const f32 smoothing =
-                static_cast<f32>(Settings::values.background_fill_motion_smoothing.GetValue()) /
-                100.0f;
-            const f32 alpha = 1.0f - 0.92f * smoothing;
             blur_view = fill_blur->Draw(device, scheduler, image_index,
                                         layers.front().GetPresentImage(),
                                         layers.front().GetPresentImageView(), content_extent,
                                         crop, strength, alpha, static_cast<u32>(quality));
             fill_push.params[3] = 1.0f;
             fill_history_live = true;
+            fill_colour_history_live = false;
         } else {
             fill_history_live = false;
+            fill_colour_history_live = false;
         }
+        // Set 1: the pipeline output (or layer 0's image when no pipeline
+        // ran), always written with the fill's own sampler.
         fill_blur_set = fill_blur_sets[image_index % fill_blur_sets.size()];
         std::vector<VkDescriptorImageInfo> image_infos;
-        const std::vector updates{CreateWriteDescriptorSet(image_infos, *sampler, blur_view,
+        const std::vector updates{CreateWriteDescriptorSet(image_infos, *fill_sampler, blur_view,
                                                           fill_blur_set, 0)};
         device.GetLogical().UpdateDescriptorSets(updates, {});
+        // Set 0: the fill's own set for layer 0's image, also with the fill
+        // sampler — never the layer's own set, which carries the present
+        // filter's sampler.
+        fill_image_set = fill_image_sets[image_index % fill_image_sets.size()];
+        std::vector<VkDescriptorImageInfo> fill_image_infos;
+        const std::vector fill_updates{CreateWriteDescriptorSet(
+            fill_image_infos, *fill_sampler, layers.front().GetPresentImageView(), fill_image_set,
+            0)};
+        device.GetLogical().UpdateDescriptorSets(fill_updates, {});
     } else {
         fill_history_live = false;
+        fill_colour_history_live = false;
     }
 
     // The overlay panels (see common/overlay_panels.h): one more quad each, straight-alpha,
@@ -351,7 +392,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_pipeline);
             cmdbuf.PushConstants(fill_graphics_layout, VK_SHADER_STAGE_FRAGMENT_BIT, fill_push);
             cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, fill_graphics_layout, 0,
-                                      std::array{descriptor_sets[0], fill_blur_set}, {});
+                                      std::array{fill_image_set, fill_blur_set}, {});
             cmdbuf.Draw(4, 1, 0, 0);
         }
 
@@ -423,12 +464,19 @@ void WindowAdaptPass::CreateFillPipeline(const Device& device) {
     fill_vertex_shader = BuildShader(device, PRESENT_FILL_VERT_SPV);
     fill_fragment_shader = BuildShader(device, PRESENT_FILL_FRAG_SPV);
 
-    // Set 1 is the blur pipeline's output, bound alongside layer 0's set 0.
+    // Set 1 is the pipeline's output, bound alongside the fill's own set 0.
     fill_blur_set_layout = CreateWrappedDescriptorSetLayout(
         device, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
     fill_blur_pool = CreateWrappedDescriptorPool(device, 8, 8);
     const std::vector blur_layouts(8, *fill_blur_set_layout);
     fill_blur_sets = CreateWrappedDescriptorSets(fill_blur_pool, blur_layouts);
+
+    // The fill's own sampler and set-0 sets for layer 0's image: the fill
+    // always samples through these, never through a layer's set.
+    fill_sampler = CreateFillSampler(device);
+    fill_image_pool = CreateWrappedDescriptorPool(device, 8, 8);
+    const std::vector image_layouts(8, *descriptor_set_layout);
+    fill_image_sets = CreateWrappedDescriptorSets(fill_image_pool, image_layouts);
 
     const VkPushConstantRange range{
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,

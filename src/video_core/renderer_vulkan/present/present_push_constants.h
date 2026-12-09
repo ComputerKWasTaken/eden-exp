@@ -37,12 +37,12 @@ static_assert(sizeof(PresentPushConstants) <= 128, "Push constants are too large
 // window UV space (xy = top-left, zw = bottom-right), crop_rect holds layer
 // 0's crop in texture UV space (xy = top-left, zw = bottom-right), and params
 // holds the Settings::BackgroundFill mode in x, a brightness multiplier in y,
-// a saturation factor in z, and w flags whether the blur pipeline's texture
+// a saturation factor in z, and w flags whether the fill pipeline's texture
 // (descriptor set 1) holds a live result. tuning holds the user tuning
 // settings as plain multipliers: x = blur strength, y = brightness,
-// z = saturation, w = seam blend width as a fraction of the margin. tuning2
-// holds x = edge fade strength, y = fill opacity, z/w unused. bg_color is
-// the renderer's background colour, which the opacity blends toward.
+// z = saturation, w unused. tuning2 holds x = edge fade strength, yzw
+// unused. bg_color is the renderer's background colour (currently unused
+// by the shader).
 struct FillPushConstants {
     std::array<f32, 4> inner_rect;
     std::array<f32, 4> crop_rect;

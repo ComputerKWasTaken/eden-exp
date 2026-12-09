@@ -8,10 +8,12 @@ layout (location = 0) out vec4 color;
 
 layout (set = 0, binding = 0) uniform sampler2D color_texture;
 
-// The blur pipeline's output (FillBlur): the emulated image downsampled,
-// blurred and temporally smoothed, in game space — (0, 0) is the emulated
-// image's top-left, (1, 1) its bottom-right, with no crop to apply. Only
-// sampled when params.w is 1 (Ambient / Blur Fill with the pipeline live).
+// The active fill pipeline's output, temporally smoothed, with no crop to
+// apply. For Blur and Edge this is FillBlur's texture: the emulated image
+// downsampled and blurred, in game space — (0, 0) is the emulated image's
+// top-left, (1, 1) its bottom-right. For Colour it is FillColour's 4x1
+// target: one flat colour per side (left, right, top, bottom). Only
+// sampled when params.w is 1 (a fill pipeline ran this frame).
 layout (set = 1, binding = 0) uniform sampler2D blur_texture;
 
 // Background fill parameters, pushed per frame by WindowAdaptPass. This is a
@@ -24,9 +26,9 @@ layout (set = 1, binding = 0) uniform sampler2D blur_texture;
 //               framebuffer can sit inside a larger texture; the layer quad
 //               applies this crop and the fill must apply it too, or it
 //               samples the stale/uninitialised surround.
-//   params:     x = mode (Settings::BackgroundFill value, 1..6 here),
+//   params:     x = mode (Settings::BackgroundFill value, 1..3 here),
 //               y = per-mode brightness, z = per-mode saturation,
-//               w = 1 when blur_texture holds a live blur-pipeline result.
+//               w = 1 when blur_texture holds a live fill-pipeline result.
 //   tuning:     user tuning as plain multipliers: x = blur strength,
 //               y = brightness, z = saturation, w unused.
 //   tuning2:    x = edge fade strength, yzw unused.
@@ -49,7 +51,8 @@ vec4 SampleGame(vec2 game_uv) {
 }
 
 const int MODE_BLUR = 1;
-const int MODE_COLOUR = 2;
+const int MODE_EDGE = 2;
+const int MODE_COLOUR = 3;
 
 // Mirrored-repeat: fold a coordinate into [0, 1] as a triangle wave, so the
 // image reflects at its edges instead of wrapping or clamping.
@@ -61,7 +64,8 @@ vec2 MirrorRepeat(vec2 uv) {
     return vec2(MirrorRepeat(uv.x), MirrorRepeat(uv.y));
 }
 
-// Average of taps along one edge strip of the source image (Adaptive Colour).
+// Average of taps along one edge strip of the source image (the Edge and
+// Colour fallback when no fill pipeline ran).
 // horizontal = true averages along the top/bottom edge, varying with uv.x;
 // false averages along the left/right edge, varying with uv.y.
 vec4 EdgeStripAverage(vec2 source_uv, bool horizontal) {
@@ -116,14 +120,37 @@ void main() {
 
     int mode = int(params.x + 0.5);
     vec3 fill;
-    if (mode == MODE_COLOUR) {
-        // Colour: the margin takes the colour of the nearest edge of the
-        // smoothed blur texture — an edge-clamped sample, so each margin
-        // follows its own side with no strips or banding, and the temporal
-        // smoothing sets how fast the colour can change. Without the
-        // pipeline, fall back to averaging the edge strip directly.
+    if (mode == MODE_EDGE) {
+        // Edge: an edge-clamped sample of the smoothed blur texture, so
+        // each margin bands along its own side's edge — the scene's edges
+        // continue into the margin with no reflection — and the temporal
+        // smoothing damps its flicker. Without the pipeline, fall back to
+        // averaging the edge strip directly.
         if (params.w > 0.5) {
             fill = texture(blur_texture, clamp(source_uv, 0.0, 1.0)).rgb;
+        } else {
+            bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
+            fill = EdgeStripAverage(source_uv, !side_margin).rgb;
+        }
+    } else if (mode == MODE_COLOUR) {
+        // Colour: one flat colour per side, from FillColour's 4x1 target —
+        // the rough average of that side's edge strip, temporally smoothed
+        // so the colour drifts instead of flickering. Only one letterbox
+        // orientation exists at a time, so the side checks cannot collide:
+        // side margins win where they exist, top/bottom otherwise. Without
+        // the pipeline, fall back to averaging the edge strip directly.
+        if (params.w > 0.5) {
+            int side;
+            if (uv.x < inner_rect.x) {
+                side = 0;
+            } else if (uv.x > inner_rect.z) {
+                side = 1;
+            } else if (uv.y < inner_rect.y) {
+                side = 2;
+            } else {
+                side = 3;
+            }
+            fill = texture(blur_texture, vec2((float(side) + 0.5) / 4.0, 0.5)).rgb;
         } else {
             bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
             fill = EdgeStripAverage(source_uv, !side_margin).rgb;

@@ -686,6 +686,8 @@
     <string name="background_fill_saturation">Fill saturation</string>
     <string name="background_fill_saturation_description">Colour intensity of the background fill</string>
     <string name="background_fill_blur_quality">Fill blur quality</string>
+    <string name="background_fill_colour_width">Colour sample width</string>
+    <string name="background_fill_colour_width_description">How deep a strip of the screen edge the Colour fill averages over; wider is steadier, with less flicker</string>
     <string name="background_fill_quality_fast">Fast</string>
     <string name="background_fill_quality_balanced">Balanced</string>
     <string name="background_fill_quality_quality">Quality</string>
@@ -695,8 +697,9 @@
     <string name="background_fill_edge_fade_description">How much the fill darkens toward the edge of the screen</string>
     <string name="background_fill_off">Off</string>
     <string name="background_fill_mode_blur">Blur</string>
+    <string name="background_fill_mode_edge">Edge</string>
     <string name="background_fill_mode_colour">Colour</string>
-    <string name="background_fill_description">Blur at low strength is a mirror — immersive, but can feel intense in side-scrollers. Blur is the reliable all-rounder. Colour is calmest for fast, intense games.</string>
+    <string name="background_fill_description">Blur at low strength is a mirror — immersive, but can feel intense in side-scrollers. Blur is the reliable all-rounder. Edge follows the scene\'s edges and is calmer than Blur. Colour is a flat colour — calmest for fast, intense games.</string>
     <string name="vertical_alignment">Vertical alignment</string>
     <string name="picture_in_picture">Picture in Picture</string>
     <string name="picture_in_picture_description">Minimize window when placed in the background</string>

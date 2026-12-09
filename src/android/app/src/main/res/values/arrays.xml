@@ -266,6 +266,7 @@
     <string-array name="rendererBackgroundFillNames">
         <item>@string/background_fill_off</item>
         <item>@string/background_fill_mode_blur</item>
+        <item>@string/background_fill_mode_edge</item>
         <item>@string/background_fill_mode_colour</item>
     </string-array>
 
@@ -273,6 +274,7 @@
         <item>0</item>
         <item>1</item>
         <item>2</item>
+        <item>3</item>
     </integer-array>
 
     <string-array name="rendererBackgroundFillBlurQualityNames">

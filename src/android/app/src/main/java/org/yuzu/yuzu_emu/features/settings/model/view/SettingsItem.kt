@@ -746,6 +746,16 @@ abstract class SettingsItem(
             )
             put(
                 SliderSetting(
+                    IntSetting.BACKGROUND_FILL_COLOUR_WIDTH,
+                    titleId = R.string.background_fill_colour_width,
+                    descriptionId = R.string.background_fill_colour_width_description,
+                    min = 1,
+                    max = 25,
+                    units = "%"
+                )
+            )
+            put(
+                SliderSetting(
                     IntSetting.BACKGROUND_FILL_BRIGHTNESS,
                     titleId = R.string.background_fill_brightness,
                     descriptionId = R.string.background_fill_brightness_description,

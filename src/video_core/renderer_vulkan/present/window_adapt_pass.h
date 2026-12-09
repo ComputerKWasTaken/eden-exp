@@ -13,7 +13,9 @@
 
 #include "common/math_util.h"
 #include "common/overlay_panels.h"
+#include "common/settings_enums.h"
 #include "video_core/renderer_vulkan/present/fill_blur.h"
+#include "video_core/renderer_vulkan/present/fill_colour.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 namespace Layout {
@@ -83,7 +85,7 @@ private:
     vk::PipelineLayout fill_pipeline_layout;
     vk::Pipeline fill_pipeline;
 
-    // The blur pipeline behind the Blur / Colour modes (blur chain +
+    // The blur pipeline behind the Blur / Edge modes (blur chain +
     // temporal smoothing), created on first use. The fill shader samples its
     // output through descriptor set 1; sets are kept per swapchain image so
     // an update never races a frame still on the GPU.
@@ -92,6 +94,25 @@ private:
     vk::DescriptorPool fill_blur_pool;
     vk::DescriptorSets fill_blur_sets;
     bool fill_history_live = false;
+    // Blur and Edge share the blur pipeline but run it at different fixed /
+    // slider strengths; the cached history is only valid for the mode that
+    // produced it, so a mode switch invalidates it.
+    Settings::BackgroundFill fill_blur_last_mode = Settings::BackgroundFill::Off;
+
+    // The colour pipeline behind the Colour mode (edge-strip average +
+    // temporal smoothing), created on first use. Its output is sampled
+    // through the same descriptor set 1 as the blur pipeline's.
+    std::optional<FillColour> fill_colour;
+    bool fill_colour_history_live = false;
+
+    // The fill's own sampler (bilinear, CLAMP_TO_EDGE) and its own set-0
+    // descriptor sets for layer 0's present image. The fill must never use
+    // a layer's own set or the present filter's sampler: CLAMP_TO_BORDER
+    // samplers read opaque black at UV exactly 1.0. Sets are kept per
+    // swapchain image, like fill_blur_sets.
+    vk::Sampler fill_sampler;
+    vk::DescriptorPool fill_image_pool;
+    vk::DescriptorSets fill_image_sets;
 
     // The overlay panels (common/overlay_panels.h): a straight-alpha quad each, composited on
     // top of the layers, for both the accelerated and the unaccelerated present paths.

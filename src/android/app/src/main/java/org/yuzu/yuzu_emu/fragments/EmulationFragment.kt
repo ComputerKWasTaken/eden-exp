@@ -1384,6 +1384,16 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         R.array.rendererBackgroundFillBlurQualityValues
                     )
                 }
+                if (fillMode == 3) {
+                    quickSettings.addSliderSetting(
+                        R.string.background_fill_colour_width,
+                        container,
+                        IntSetting.BACKGROUND_FILL_COLOUR_WIDTH,
+                        minValue = 1,
+                        maxValue = 25,
+                        units = "%"
+                    )
+                }
                 quickSettings.addSliderSetting(
                     R.string.background_fill_brightness,
                     container,
