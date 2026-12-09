@@ -1367,7 +1367,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
 
             if (IntSetting.RENDERER_BACKGROUND_FILL.getInt() != 0) {
                 quickSettings.addSliderSetting(
-                    R.string.background_fill_blur,
+                    R.string.background_fill_blur_strength,
                     container,
                     IntSetting.BACKGROUND_FILL_BLUR,
                     minValue = 25,

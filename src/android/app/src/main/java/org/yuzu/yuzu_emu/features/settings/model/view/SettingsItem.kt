@@ -728,8 +728,8 @@ abstract class SettingsItem(
             put(
                 SliderSetting(
                     IntSetting.BACKGROUND_FILL_BLUR,
-                    titleId = R.string.background_fill_blur,
-                    descriptionId = R.string.background_fill_blur_description,
+                    titleId = R.string.background_fill_blur_strength,
+                    descriptionId = R.string.background_fill_blur_strength_description,
                     min = 25,
                     max = 400,
                     units = "%"

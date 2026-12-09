@@ -679,8 +679,8 @@
     <string name="renderer_screen_layout">Orientation</string>
     <string name="renderer_aspect_ratio">Aspect ratio</string>
     <string name="renderer_background_fill">Background fill</string>
-    <string name="background_fill_blur">Fill blur strength</string>
-    <string name="background_fill_blur_description">How strongly the blurred fill modes blur the image</string>
+    <string name="background_fill_blur_strength">Fill blur strength</string>
+    <string name="background_fill_blur_strength_description">How strongly the blurred fill modes blur the image</string>
     <string name="background_fill_brightness">Fill brightness</string>
     <string name="background_fill_brightness_description">Brightness of the background fill relative to the game image</string>
     <string name="background_fill_saturation">Fill saturation</string>
