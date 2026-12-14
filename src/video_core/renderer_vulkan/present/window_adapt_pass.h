@@ -85,19 +85,22 @@ private:
     vk::PipelineLayout fill_pipeline_layout;
     vk::Pipeline fill_pipeline;
 
-    // The blur pipeline behind the Blur / Edge modes (blur chain +
-    // temporal smoothing), created on first use. The fill shader samples its
-    // output through descriptor set 1; sets are kept per swapchain image so
-    // an update never races a frame still on the GPU.
+    // The blur pipelines behind the Blur / Edge modes (the Single and
+    // MipLod engines, each with temporal smoothing), created on first use.
+    // The fill shader samples the selected engine's output through
+    // descriptor set 1; sets are kept per swapchain image so an update
+    // never races a frame still on the GPU.
     std::optional<FillBlur> fill_blur;
     vk::DescriptorSetLayout fill_blur_set_layout;
     vk::DescriptorPool fill_blur_pool;
     vk::DescriptorSets fill_blur_sets;
     bool fill_history_live = false;
-    // Blur and Edge share the blur pipeline but run it at different fixed /
-    // slider strengths; the cached history is only valid for the mode that
-    // produced it, so a mode switch invalidates it.
+    // Blur and Edge share an engine but run it at different fixed / slider
+    // strengths, and the two engines keep separate histories; the cached
+    // history is only valid for the mode and engine that produced it, so
+    // a switch of either invalidates the newly selected engine's history.
     Settings::BackgroundFill fill_blur_last_mode = Settings::BackgroundFill::Off;
+    int fill_blur_last_engine = 0;
 
     // The colour pipeline behind the Colour mode (edge-strip average +
     // temporal smoothing), created on first use. Its output is sampled
@@ -111,6 +114,11 @@ private:
     // samplers read opaque black at UV exactly 1.0. Sets are kept per
     // swapchain image, like fill_blur_sets.
     vk::Sampler fill_sampler;
+    // The mip-capable variant (trilinear, full LOD range), used for
+    // descriptor set 1 only when the MipLod blur engine produced the
+    // output: the fill shader samples its mipmapped output there with an
+    // explicit LOD.
+    vk::Sampler fill_mip_sampler;
     vk::DescriptorPool fill_image_pool;
     vk::DescriptorSets fill_image_sets;
 

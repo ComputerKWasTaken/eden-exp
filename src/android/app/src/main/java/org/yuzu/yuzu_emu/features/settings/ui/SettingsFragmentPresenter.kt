@@ -587,7 +587,9 @@ class SettingsFragmentPresenter(
                 val fillMode = getBackgroundFillMode()
                 if (fillMode == 1) {
                     add(IntSetting.BACKGROUND_FILL_BLUR.key)
-                    add(IntSetting.BACKGROUND_FILL_BLUR_QUALITY.key)
+                }
+                if (fillMode == 1 || fillMode == 2) {
+                    add(IntSetting.BACKGROUND_FILL_BLUR_ENGINE.key)
                 }
                 if (fillMode == 3) {
                     add(IntSetting.BACKGROUND_FILL_COLOUR_WIDTH.key)

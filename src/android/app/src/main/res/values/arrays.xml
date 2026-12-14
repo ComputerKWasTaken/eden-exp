@@ -277,16 +277,14 @@
         <item>3</item>
     </integer-array>
 
-    <string-array name="rendererBackgroundFillBlurQualityNames">
-        <item>@string/background_fill_quality_fast</item>
-        <item>@string/background_fill_quality_balanced</item>
-        <item>@string/background_fill_quality_quality</item>
+    <string-array name="rendererBackgroundFillBlurEngineNames">
+        <item>@string/background_fill_blur_engine_classic</item>
+        <item>@string/background_fill_blur_engine_mip_lod</item>
     </string-array>
 
-    <integer-array name="rendererBackgroundFillBlurQualityValues">
+    <integer-array name="rendererBackgroundFillBlurEngineValues">
         <item>0</item>
         <item>1</item>
-        <item>2</item>
     </integer-array>
 
     <string-array name="rendererScalingFilterNames">

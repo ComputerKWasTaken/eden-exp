@@ -9,9 +9,12 @@ layout (location = 0) out vec4 color;
 layout (set = 0, binding = 0) uniform sampler2D color_texture;
 
 // The active fill pipeline's output, temporally smoothed, with no crop to
-// apply. For Blur and Edge this is FillBlur's texture: the emulated image
-// downsampled and blurred, in game space — (0, 0) is the emulated image's
-// top-left, (1, 1) its bottom-right. For Colour it is FillColour's 4x1
+// apply. For Blur and Edge this is FillBlur's texture, in game space —
+// (0, 0) is the emulated image's top-left, (1, 1) its bottom-right. The
+// Single engine's texture is its 1/8-size smoothed image, sampled plainly;
+// the MipLod engine's is a mip pyramid, sampled with the explicit LOD in
+// tuning.x, so the blur strength is the pyramid depth. tuning2.y says
+// which engine produced the texture. For Colour it is FillColour's 4x1
 // target: one flat colour per side (left, right, top, bottom). Only
 // sampled when params.w is 1 (a fill pipeline ran this frame).
 layout (set = 1, binding = 0) uniform sampler2D blur_texture;
@@ -30,9 +33,11 @@ layout (set = 1, binding = 0) uniform sampler2D blur_texture;
 //               y = brightness base, z = saturation base — both always 1,
 //               so the tuning multipliers are the exact effective values,
 //               w = 1 when blur_texture holds a live fill-pipeline result.
-//   tuning:     user tuning as plain multipliers: x = blur strength,
-//               y = brightness, z = saturation, w unused.
-//   tuning2:    x = edge fade strength, yzw unused.
+//   tuning:     user tuning as plain multipliers: x = mip LOD into
+//               blur_texture for the Blur / Edge modes (MipLod engine
+//               only), y = brightness, z = saturation, w unused.
+//   tuning2:    x = edge fade strength, y = 1 when blur_texture came from
+//               the MipLod engine, zw unused.
 //   bg_color:   the renderer's background colour.
 layout (push_constant) uniform FillConstants {
     vec4 inner_rect;
@@ -49,6 +54,16 @@ layout (push_constant) uniform FillConstants {
 // game space; this is the only place texture space appears.
 vec4 SampleGame(vec2 game_uv) {
     return texture(color_texture, crop_rect.xy + game_uv * (crop_rect.zw - crop_rect.xy));
+}
+
+// Sample FillBlur's output at a game-space coordinate: with an explicit
+// LOD when the MipLod engine produced it, plainly for the Single engine's
+// single-level texture.
+vec4 SampleBlurTexture(vec2 game_uv) {
+    if (tuning2.y > 0.5) {
+        return textureLod(blur_texture, game_uv, tuning.x);
+    }
+    return texture(blur_texture, game_uv);
 }
 
 const int MODE_BLUR = 1;
@@ -128,7 +143,7 @@ void main() {
         // smoothing damps its flicker. Without the pipeline, fall back to
         // averaging the edge strip directly.
         if (params.w > 0.5) {
-            fill = texture(blur_texture, clamp(source_uv, 0.0, 1.0)).rgb;
+            fill = SampleBlurTexture(clamp(source_uv, 0.0, 1.0)).rgb;
         } else {
             bool side_margin = uv.x < inner_rect.x || uv.x > inner_rect.z;
             fill = EdgeStripAverage(source_uv, !side_margin).rgb;
@@ -161,7 +176,7 @@ void main() {
         // strength is above zero (params.w), sharp when it is not — at 0%
         // this mode is the old Mirror, reflection for reflection.
         if (params.w > 0.5) {
-            fill = texture(blur_texture, MirrorRepeat(source_uv)).rgb;
+            fill = SampleBlurTexture(MirrorRepeat(source_uv)).rgb;
         } else {
             fill = SampleGame(MirrorRepeat(source_uv)).rgb;
         }

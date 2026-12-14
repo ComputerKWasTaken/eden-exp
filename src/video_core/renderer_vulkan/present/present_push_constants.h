@@ -39,9 +39,11 @@ static_assert(sizeof(PresentPushConstants) <= 128, "Push constants are too large
 // holds the Settings::BackgroundFill mode in x, a brightness multiplier in y,
 // a saturation factor in z, and w flags whether the fill pipeline's texture
 // (descriptor set 1) holds a live result. tuning holds the user tuning
-// settings as plain multipliers: x = blur strength, y = brightness,
-// z = saturation, w unused. tuning2 holds x = edge fade strength, yzw
-// unused. bg_color is the renderer's background colour (currently unused
+// settings as plain multipliers: x = the MipLod blur engine's LOD (unused
+// by the Single engine), y = brightness, z = saturation, w unused.
+// tuning2 holds x = edge fade strength, y = 1 when the MipLod engine
+// produced descriptor set 1 (0 for the Single engine), zw unused.
+// bg_color is the renderer's background colour (currently unused
 // by the shader).
 struct FillPushConstants {
     std::array<f32, 4> inner_rect;

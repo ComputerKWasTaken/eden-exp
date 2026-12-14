@@ -738,10 +738,11 @@ abstract class SettingsItem(
             )
             put(
                 SingleChoiceSetting(
-                    IntSetting.BACKGROUND_FILL_BLUR_QUALITY,
-                    titleId = R.string.background_fill_blur_quality,
-                    choicesId = R.array.rendererBackgroundFillBlurQualityNames,
-                    valuesId = R.array.rendererBackgroundFillBlurQualityValues
+                    IntSetting.BACKGROUND_FILL_BLUR_ENGINE,
+                    titleId = R.string.background_fill_blur_engine,
+                    descriptionId = R.string.background_fill_blur_engine_description,
+                    choicesId = R.array.rendererBackgroundFillBlurEngineNames,
+                    valuesId = R.array.rendererBackgroundFillBlurEngineValues
                 )
             )
             put(

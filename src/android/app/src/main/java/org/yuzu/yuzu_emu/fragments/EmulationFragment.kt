@@ -1376,13 +1376,6 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         maxValue = 400,
                         units = "%"
                     )
-                    quickSettings.addIntSetting(
-                        R.string.background_fill_blur_quality,
-                        container,
-                        IntSetting.BACKGROUND_FILL_BLUR_QUALITY,
-                        R.array.rendererBackgroundFillBlurQualityNames,
-                        R.array.rendererBackgroundFillBlurQualityValues
-                    )
                 }
                 if (fillMode == 3) {
                     quickSettings.addSliderSetting(
@@ -1392,6 +1385,15 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         minValue = 1,
                         maxValue = 25,
                         units = "%"
+                    )
+                }
+                if (fillMode == 1 || fillMode == 2) {
+                    quickSettings.addIntSetting(
+                        R.string.background_fill_blur_engine,
+                        container,
+                        IntSetting.BACKGROUND_FILL_BLUR_ENGINE,
+                        R.array.rendererBackgroundFillBlurEngineNames,
+                        R.array.rendererBackgroundFillBlurEngineValues
                     )
                 }
                 quickSettings.addSliderSetting(

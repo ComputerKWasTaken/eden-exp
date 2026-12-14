@@ -470,6 +470,17 @@ struct Values {
                                                           Specialization::Percentage,
                                                       true,
                                                       true};
+    // Which blur engine the Blur and Edge modes use: 0 = Single (the
+    // single downsample path), 1 = MipLod (the mip pyramid prototype).
+    SwitchableSetting<int, true> background_fill_blur_engine{linkage,
+                                                             0,
+                                                             0,
+                                                             1,
+                                                             "background_fill_blur_engine",
+                                                             Category::Renderer,
+                                                             Specialization::Default,
+                                                             true,
+                                                             true};
     SwitchableSetting<int, true> background_fill_brightness{linkage,
                                                             100,
                                                             0,
@@ -513,17 +524,6 @@ struct Values {
                                                                       Specialization::Percentage,
                                                                   true,
                                                                   true};
-    // Blur pipeline quality: Fast is a single downsample + gaussian pass,
-    // Balanced and Quality are multi-scale gaussian tiers (Balanced works
-    // at a lower intermediate resolution than Quality).
-    SwitchableSetting<BackgroundFillQuality, true> background_fill_blur_quality{
-        linkage,
-        BackgroundFillQuality::Balanced,
-        "background_fill_blur_quality",
-        Category::Renderer,
-        Specialization::Default,
-        true,
-        true};
     // Colour mode: how deep a strip of each edge the flat colour averages
     // over, as a percentage of the content extent. Wider is steadier.
     SwitchableSetting<int, true> background_fill_colour_width{linkage,

@@ -75,6 +75,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     // no pass recreation. The user's brightness/saturation multipliers are
     // read here; the sampling maths lives in present_fill.frag.
     const auto fill_mode = Settings::values.background_fill.GetValue();
+    const int fill_blur_engine = Settings::values.background_fill_blur_engine.GetValue();
     const bool has_margin = layout.screen.left > 0 || layout.screen.top > 0 ||
                             layout.screen.right < layout.width ||
                             layout.screen.bottom < layout.height;
@@ -100,7 +101,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             0.0f};
         fill_push.tuning2 = {
             static_cast<f32>(Settings::values.background_fill_edge_fade.GetValue()) / 100.0f,
-            0.0f, 0.0f, 0.0f};
+            fill_blur_engine == 1 ? 1.0f : 0.0f, 0.0f, 0.0f};
         fill_push.bg_color = {Settings::values.bg_red.GetValue() / 255.0f,
                               Settings::values.bg_green.GetValue() / 255.0f,
                               Settings::values.bg_blue.GetValue() / 255.0f, 1.0f};
@@ -144,13 +145,13 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         // image, unsampled. The two pipelines' histories are independent:
         // whichever did not run this frame is not live.
         VkImageView blur_view = layers.front().GetPresentImageView();
+        VkSampler fill_output_sampler = *fill_sampler;
         const f32 blur_strength =
             static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f;
         const f32 smoothing =
             static_cast<f32>(Settings::values.background_fill_motion_smoothing.GetValue()) /
             100.0f;
         const f32 alpha = 1.0f - 0.92f * smoothing;
-        const auto quality = Settings::values.background_fill_blur_quality.GetValue();
         const bool use_blur_pipeline =
             fill_mode == Settings::BackgroundFill::Edge ||
             (fill_mode == Settings::BackgroundFill::Blur && blur_strength > 0.0f);
@@ -175,29 +176,47 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             if (!fill_blur) {
                 fill_blur.emplace(device, memory_allocator);
             }
-            if (!fill_history_live || fill_blur_last_mode != fill_mode) {
-                fill_blur->InvalidateHistory();
+            const auto blur_engine = fill_blur_engine == 1 ? FillBlur::Engine::MipLod
+                                                            : FillBlur::Engine::Single;
+            if (!fill_history_live || fill_blur_last_mode != fill_mode ||
+                fill_blur_last_engine != fill_blur_engine) {
+                fill_blur->InvalidateHistory(blur_engine);
             }
             fill_blur_last_mode = fill_mode;
+            fill_blur_last_engine = fill_blur_engine;
             const VkExtent2D content_extent{
                 .width = static_cast<u32>(layout.screen.right - layout.screen.left),
                 .height = static_cast<u32>(layout.screen.bottom - layout.screen.top),
             };
-            // Strength means radius texels for the Fast tier, and the
-            // gaussian strength scale for the Balanced / Quality tiers.
-            // Edge always blurs hard: only the scene's edge colours survive.
-            f32 strength;
-            if (fill_mode == Settings::BackgroundFill::Edge) {
-                strength = quality == Settings::BackgroundFillQuality::Fast ? 96.0f : 1.5f;
-            } else if (quality == Settings::BackgroundFillQuality::Fast) {
-                strength = 24.0f * blur_strength;
+            if (blur_engine == FillBlur::Engine::MipLod) {
+                // MipLod: the strength is an LOD into the blur pipeline's
+                // mip pyramid, handed to the fill shader through tuning.x
+                // — the slider scaled over the pyramid's depth for Blur, a
+                // fixed deep LOD for Edge, where only the scene's edge
+                // colours should survive.
+                const f32 fill_lod =
+                    fill_mode == Settings::BackgroundFill::Edge
+                        ? 3.5f
+                        : static_cast<f32>(FillBlur::MAX_MIP_LEVELS - 1) * blur_strength;
+                fill_push.tuning[0] = fill_lod;
+                blur_view = fill_blur->DrawMipLod(device, scheduler, image_index,
+                                                  layers.front().GetPresentImage(),
+                                                  layers.front().GetPresentImageView(),
+                                                  content_extent, crop, alpha);
+                fill_output_sampler = *fill_mip_sampler;
             } else {
-                strength = blur_strength;
+                // Single: the strength is the down pass's blur radius in
+                // source texels: the slider scaled up for Blur, a fixed
+                // heavy value for Edge, where only the scene's edge colours
+                // should survive.
+                const f32 strength =
+                    fill_mode == Settings::BackgroundFill::Edge ? 1.5f : 24.0f * blur_strength;
+                fill_push.tuning[0] = 0.0f;
+                blur_view = fill_blur->DrawSingle(device, scheduler, image_index,
+                                                  layers.front().GetPresentImage(),
+                                                  layers.front().GetPresentImageView(),
+                                                  content_extent, crop, strength, alpha);
             }
-            blur_view = fill_blur->Draw(device, scheduler, image_index,
-                                        layers.front().GetPresentImage(),
-                                        layers.front().GetPresentImageView(), content_extent,
-                                        crop, strength, alpha, static_cast<u32>(quality));
             fill_push.params[3] = 1.0f;
             fill_history_live = true;
             fill_colour_history_live = false;
@@ -206,11 +225,13 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             fill_colour_history_live = false;
         }
         // Set 1: the pipeline output (or layer 0's image when no pipeline
-        // ran), always written with the fill's own sampler.
+        // ran). The sampler follows the output: the mip-capable sampler
+        // only for the MipLod engine's pyramid, the plain fill sampler for
+        // the Single engine, Colour, and the no-pipeline fallbacks.
         fill_blur_set = fill_blur_sets[image_index % fill_blur_sets.size()];
         std::vector<VkDescriptorImageInfo> image_infos;
-        const std::vector updates{CreateWriteDescriptorSet(image_infos, *fill_sampler, blur_view,
-                                                          fill_blur_set, 0)};
+        const std::vector updates{CreateWriteDescriptorSet(image_infos, fill_output_sampler,
+                                                          blur_view, fill_blur_set, 0)};
         device.GetLogical().UpdateDescriptorSets(updates, {});
         // Set 0: the fill's own set for layer 0's image, also with the fill
         // sampler — never the layer's own set, which carries the present
@@ -460,6 +481,7 @@ void WindowAdaptPass::CreateFillPipeline(const Device& device) {
     // The fill's own sampler and set-0 sets for layer 0's image: the fill
     // always samples through these, never through a layer's set.
     fill_sampler = CreateFillSampler(device);
+    fill_mip_sampler = CreateFillMipSampler(device);
     fill_image_pool = CreateWrappedDescriptorPool(device, 8, 8);
     const std::vector image_layouts(8, *descriptor_set_layout);
     fill_image_sets = CreateWrappedDescriptorSets(fill_image_pool, image_layouts);
