@@ -4,7 +4,6 @@
 #include <array>
 #include <vector>
 
-#include "common/common_types.h"
 #include "video_core/host_shaders/present_fill_average_frag_spv.h"
 #include "video_core/host_shaders/present_fill_blend_frag_spv.h"
 #include "video_core/host_shaders/present_fill_vert_spv.h"
@@ -14,6 +13,9 @@
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
+
+import common;
+import common.types;
 
 namespace Vulkan {
 

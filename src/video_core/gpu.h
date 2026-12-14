@@ -8,13 +8,14 @@
 
 #include <memory>
 
-#include "common/bit_field.h"
-#include "common/common_types.h"
-#include "common/nvnflinger/nvdata.h"
 #include "video_core/cdma_pusher.h"
 #include "video_core/framebuffer_config.h"
 #include "video_core/host.h"
 #include "video_core/rasterizer_download_area.h"
+
+import common.bit;
+import common.types;
+import common.nvnflinger;
 
 namespace VideoCore {
 class RendererBase;
@@ -154,6 +155,9 @@ public:
     void BindChannel(s32 channel_id);
 
     void ReleaseChannel(Control::ChannelState& to_release);
+
+    /// Releases a channel the guest closed (GPU thread only, see ReleaseChannel)
+    void ReleaseChannelOnGPUThread(s32 channel_id);
 
     void InitAddressSpace(Tegra::MemoryManager& memory_manager);
 

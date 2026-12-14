@@ -7,9 +7,10 @@
 #include <optional>
 #include <vector>
 
-#include "common/common_types.h"
-#include "common/math_util.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common;
+import common.types;
 
 namespace Vulkan {
 

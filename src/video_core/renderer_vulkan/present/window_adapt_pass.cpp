@@ -4,8 +4,9 @@
 // SPDX-FileCopyrightText: Copyright 2024 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/frontend/framebuffer_layout.h"
-#include "common/settings.h"
+#include <cstdint>
+#include <mutex>
+
 #include "video_core/framebuffer_config.h"
 #include "video_core/host_shaders/present_fill_frag_spv.h"
 #include "video_core/host_shaders/present_fill_vert_spv.h"
@@ -15,9 +16,7 @@
 #include "video_core/renderer_vulkan/present/layer.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
-#include <mutex>
 
-#include "common/overlay_panels.h"
 #include "common/logging.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
@@ -26,6 +25,10 @@
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
+
+import common;
+import common.frontend;
+import common.settings;
 
 namespace Vulkan {
 
@@ -191,13 +194,14 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             if (blur_engine == FillBlur::Engine::MipLod) {
                 // MipLod: the strength is an LOD into the blur pipeline's
                 // mip pyramid, handed to the fill shader through tuning.x
-                // — the slider scaled over the pyramid's depth for Blur, a
+                // — the slider scaled over the useful LOD range for Blur, a
                 // fixed deep LOD for Edge, where only the scene's edge
-                // colours should survive.
+                // colours should survive. The pyramid runs 7 levels deep,
+                // but the blur reads as fully blurred by about LOD 5.25, so
+                // the slider's full range maps to 0..5.25 instead of the
+                // full depth.
                 const f32 fill_lod =
-                    fill_mode == Settings::BackgroundFill::Edge
-                        ? 3.5f
-                        : static_cast<f32>(FillBlur::MAX_MIP_LEVELS - 1) * blur_strength;
+                    fill_mode == Settings::BackgroundFill::Edge ? 3.5f : 5.25f * blur_strength;
                 fill_push.tuning[0] = fill_lod;
                 blur_view = fill_blur->DrawMipLod(device, scheduler, image_index,
                                                   layers.front().GetPresentImage(),
@@ -247,7 +251,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         fill_colour_history_live = false;
     }
 
-    // The overlay panels (see common/overlay_panels.h): one more quad each, straight-alpha,
+    // The overlay panels (see common/overlay_panels.ixx): one more quad each, straight-alpha,
     // drawn last.
     std::array<bool, Common::OverlayPanelCount> overlay_draw{};
     std::array<PresentPushConstants, Common::OverlayPanelCount> overlay_push{};
