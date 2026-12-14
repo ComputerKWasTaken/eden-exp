@@ -6,15 +6,11 @@
 
 #include <algorithm>
 #include <array>
-
-#include "common/common_types.h"
-#include "common/fs/file.h"
-#include "common/fs/path_util.h"
-#include "common/logging.h"
+#include <filesystem>
 #include <ranges>
+
+#include "common/logging.h"
 #include "common/stb.h"
-#include "common/string_util.h"
-#include "common/swap.h"
 #include "core/constants.h"
 #include "core/core.h"
 #include "core/core_timing.h"
@@ -28,6 +24,11 @@
 #include "core/hle/service/glue/glue_manager.h"
 #include "core/hle/service/server_manager.h"
 #include "core/loader/loader.h"
+
+import common.uuid;
+import common.types;
+import common.fs;
+import common;
 
 namespace Service::Account {
 
@@ -945,6 +946,8 @@ void Module::Interface::InitializeApplicationInfoRestricted(HLERequestContext& c
 }
 
 Result Module::Interface::InitializeApplicationInfoBase() {
+    replace_open_users = true;
+
     if (application_info) {
         LOG_ERROR(Service_ACC, "Application already initialized");
         return Account::ResultApplicationInfoAlreadyInitialized;
@@ -986,7 +989,22 @@ Result Module::Interface::InitializeApplicationInfoBase() {
 }
 
 void Module::Interface::GetBaasAccountManagerForApplication(HLERequestContext& ctx) {
-    LOG_DEBUG(Service_ACC, "called");
+    IPC::RequestParser rp{ctx};
+    const auto user_id = rp.PopRaw<Common::UUID>();
+    LOG_DEBUG(Service_ACC, "called, user_id={}", user_id.FormattedString());
+
+    if (profile_manager->UserExists(user_id)) {
+        if (replace_open_users) {
+            for (const auto& open_user : profile_manager->GetOpenUsers()) {
+                if (open_user.IsValid() && open_user != user_id) {
+                    profile_manager->CloseUser(open_user);
+                }
+            }
+            replace_open_users = false;
+        }
+        profile_manager->OpenUser(user_id);
+    }
+
     IPC::ResponseBuilder rb{ctx, 2, 0, 1};
     rb.Push(ResultSuccess);
     rb.PushIpcInterface<IManagerForApplication>(ctx, system, profile_manager);
@@ -1021,6 +1039,8 @@ void Module::Interface::IsUserAccountSwitchLocked(HLERequestContext& ctx) {
 
 void Module::Interface::InitializeApplicationInfoV2(HLERequestContext& ctx) {
     LOG_WARNING(Service_ACC, "(STUBBED) called");
+
+    replace_open_users = true;
 
     IPC::ResponseBuilder rb{ctx, 2};
     rb.Push(ResultSuccess);

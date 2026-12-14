@@ -6,9 +6,11 @@
 
 #pragma once
 
-#include "common/uuid.h"
 #include "core/hle/service/glue/glue_manager.h"
 #include "core/hle/service/service.h"
+
+import common;
+import common.uuid;
 
 namespace Service::Account {
 
@@ -71,6 +73,10 @@ public:
         };
 
         ApplicationInfo application_info{};
+
+        // Set when an application initializes the account service. The first user it opens
+        // afterwards (e.g. the one picked in the HOME menu) replaces the users that are open.
+        bool replace_open_users{};
 
     protected:
         std::shared_ptr<Module> module;
