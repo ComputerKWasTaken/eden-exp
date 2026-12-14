@@ -72,8 +72,8 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     // Background fill (Settings::BackgroundFill): if a mode is selected and the
     // layout leaves a margin on any side, one fullscreen quad sampling layer 0
     // is drawn under the layers. Read per frame, so changing the setting needs
-    // no pass recreation. Brightness/desaturation per mode live here; the
-    // sampling maths lives in present_fill.frag.
+    // no pass recreation. The user's brightness/saturation multipliers are
+    // read here; the sampling maths lives in present_fill.frag.
     const auto fill_mode = Settings::values.background_fill.GetValue();
     const bool has_margin = layout.screen.left > 0 || layout.screen.top > 0 ||
                             layout.screen.right < layout.width ||
@@ -82,31 +82,17 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         fill_mode != Settings::BackgroundFill::Off && layer_count > 0 && has_margin;
     FillPushConstants fill_push{};
     {
-        f32 fill_brightness = 1.0f;
-        f32 fill_saturation = 1.0f;
-        switch (fill_mode) {
-        case Settings::BackgroundFill::Blur:
-            // Brightness matched toward the foreground by default: a dim
-            // fill reads as another set of black bars.
-            fill_brightness = 0.85f;
-            break;
-        case Settings::BackgroundFill::Edge:
-            fill_brightness = 0.95f;
-            break;
-        case Settings::BackgroundFill::Colour:
-            fill_brightness = 1.0f;
-            break;
-        case Settings::BackgroundFill::Off:
-            break;
-        }
+        // No per-mode brightness/saturation bases: the params bases stay
+        // 1.0, so the user's multipliers in tuning are the exact effective
+        // values — a 100% brightness slider is gameplay brightness, for
+        // every mode, with no hidden dimming under it.
         const f32 inv_width = 1.0f / static_cast<f32>(layout.width);
         const f32 inv_height = 1.0f / static_cast<f32>(layout.height);
         fill_push.inner_rect = {static_cast<f32>(layout.screen.left) * inv_width,
                                 static_cast<f32>(layout.screen.top) * inv_height,
                                 static_cast<f32>(layout.screen.right) * inv_width,
                                 static_cast<f32>(layout.screen.bottom) * inv_height};
-        fill_push.params = {static_cast<f32>(static_cast<u32>(fill_mode)), fill_brightness,
-                            fill_saturation, 0.0f};
+        fill_push.params = {static_cast<f32>(static_cast<u32>(fill_mode)), 1.0f, 1.0f, 0.0f};
         fill_push.tuning = {
             static_cast<f32>(Settings::values.background_fill_blur.GetValue()) / 100.0f,
             static_cast<f32>(Settings::values.background_fill_brightness.GetValue()) / 100.0f,

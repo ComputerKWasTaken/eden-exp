@@ -24,10 +24,13 @@ class Scheduler;
 //
 // Quality tiers (Settings::BackgroundFillQuality, passed as its value):
 //   Fast     — one downsample to 1/8 with a gaussian in source space.
-//   Balanced — halving chain through 1/2, 1/4, 1/8, then gaussian passes
-//              at 1/8 with radius 6 * strength.
-//   Quality  — halving chain through 1/2, 1/4, then gaussian passes
-//              at 1/4 with radius 8 * strength.
+//   Balanced — halving chain through 1/2, 1/4, 1/8, then separable
+//              gaussian passes at 1/8 with sigma 6 * strength.
+//   Quality  — halving chain through 1/2, 1/4, then separable gaussian
+//              passes at 1/4 with sigma 8 * strength.
+// The tiers differ by base resolution, not kernel quality: both gaussian
+// tiers run the same true-gaussian kernel, so strength scales the same
+// way in each.
 class FillBlur final {
 public:
     explicit FillBlur(const Device& device, MemoryAllocator& memory_allocator);
@@ -66,13 +69,16 @@ private:
     vk::Sampler sampler;
     vk::ShaderModule vertex_shader;
     vk::ShaderModule down_shader;
+    vk::ShaderModule gauss_shader;
     vk::ShaderModule blend_shader;
     vk::RenderPass render_pass;
     vk::DescriptorSetLayout single_layout;
     vk::DescriptorSetLayout blend_layout;
     vk::PipelineLayout down_pipeline_layout;
+    vk::PipelineLayout gauss_pipeline_layout;
     vk::PipelineLayout blend_pipeline_layout;
     vk::Pipeline down_pipeline;
+    vk::Pipeline gauss_pipeline;
     vk::Pipeline blend_pipeline;
     vk::DescriptorPool descriptor_pool;
     vk::DescriptorSets source_sets;

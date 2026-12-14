@@ -8,6 +8,7 @@
 #include "common/common_types.h"
 #include "video_core/host_shaders/present_fill_blend_frag_spv.h"
 #include "video_core/host_shaders/present_fill_down_frag_spv.h"
+#include "video_core/host_shaders/present_fill_gauss_frag_spv.h"
 #include "video_core/host_shaders/present_fill_vert_spv.h"
 #include "video_core/renderer_vulkan/present/fill_blur.h"
 #include "video_core/renderer_vulkan/present/util.h"
@@ -69,6 +70,7 @@ FillBlur::FillBlur(const Device& device, MemoryAllocator& memory_allocator_)
     sampler = CreateFillSampler(device);
     vertex_shader = BuildShader(device, PRESENT_FILL_VERT_SPV);
     down_shader = BuildShader(device, PRESENT_FILL_DOWN_FRAG_SPV);
+    gauss_shader = BuildShader(device, PRESENT_FILL_GAUSS_FRAG_SPV);
     blend_shader = BuildShader(device, PRESENT_FILL_BLEND_FRAG_SPV);
     render_pass = CreateWrappedRenderPass(device, FORMAT);
     single_layout = CreateWrappedDescriptorSetLayout(
@@ -77,9 +79,12 @@ FillBlur::FillBlur(const Device& device, MemoryAllocator& memory_allocator_)
         device, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
                  VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
     down_pipeline_layout = CreateLayout(device, single_layout, sizeof(DownPushConstants));
+    gauss_pipeline_layout = CreateLayout(device, single_layout, sizeof(DownPushConstants));
     blend_pipeline_layout = CreateLayout(device, blend_layout, sizeof(BlendPushConstants));
     down_pipeline = CreateWrappedPipeline(device, render_pass, down_pipeline_layout,
                                           std::tie(vertex_shader, down_shader));
+    gauss_pipeline = CreateWrappedPipeline(device, render_pass, gauss_pipeline_layout,
+                                           std::tie(vertex_shader, gauss_shader));
     blend_pipeline = CreateWrappedPipeline(device, render_pass, blend_pipeline_layout,
                                            std::tie(vertex_shader, blend_shader));
     descriptor_pool = CreateWrappedDescriptorPool(
@@ -182,8 +187,10 @@ VkImageView FillBlur::Draw(const Device& device, Scheduler& scheduler, size_t im
     // Snapshot everything the recorded commands need.
     const VkRenderPass pass = *render_pass;
     const VkPipeline down_pipe = *down_pipeline;
+    const VkPipeline gauss_pipe = *gauss_pipeline;
     const VkPipeline blend_pipe = *blend_pipeline;
     const VkPipelineLayout down_layout = *down_pipeline_layout;
+    const VkPipelineLayout gauss_layout = *gauss_pipeline_layout;
     const VkPipelineLayout blend_layout_handle = *blend_pipeline_layout;
     const VkDescriptorSet source_set = source_sets[image_index % MAX_IMAGE_INDEX];
     const VkDescriptorSet blend_set = blend_sets[read_index];
@@ -215,12 +222,16 @@ VkImageView FillBlur::Draw(const Device& device, Scheduler& scheduler, size_t im
     } else {
         // Halve down the chain with the down shader: each pass takes the
         // previous level at radius 2.0 input texels, an anti-aliased
-        // halving with no sparse full-res taps. Pass 0 reads the game image
-        // through its crop; internal passes read at full crop. Then two
-        // gaussian passes at the base extent ping-pong between the base
-        // target and the scratch target — an even count, so the result
-        // lands back in the base target the blend reads.
-        const f32 gauss_radius = (quality == 1 ? 6.0f : 8.0f) * strength;
+        // halving whose kernel overlaps the halved grid densely, so it
+        // leaves no sampling gaps. Pass 0 reads the game image through
+        // its crop; internal passes read at full crop. Then two separable
+        // gaussian passes at the base extent — horizontal into the
+        // scratch target, vertical back into the base target — an even
+        // count, so the result lands back in the base target the blend
+        // reads. Sigma scales with strength (same scale as the old radius
+        // multipliers), so perceived blur grows across the slider's whole
+        // range instead of saturating once the taps spread out.
+        const f32 sigma = (quality == 1 ? 6.0f : 8.0f) * strength;
         passes.push_back(Pass{
             .pipeline = down_pipe,
             .layout = down_layout,
@@ -241,20 +252,20 @@ VkImageView FillBlur::Draw(const Device& device, Scheduler& scheduler, size_t im
         }
         const size_t base = chain.size() - 1;
         passes.push_back(Pass{
-            .pipeline = down_pipe,
-            .layout = down_layout,
+            .pipeline = gauss_pipe,
+            .layout = gauss_layout,
             .set = chain_sets[base],
             .framebuffer = *scratch_target.framebuffer,
             .extent = scratch_target.extent,
-            .push = {.crop_rect = full_crop, .params = {gauss_radius, 0.0f, 0.0f, 0.0f}},
+            .push = {.crop_rect = full_crop, .params = {sigma, 0.0f, 0.0f, 0.0f}},
         });
         passes.push_back(Pass{
-            .pipeline = down_pipe,
-            .layout = down_layout,
+            .pipeline = gauss_pipe,
+            .layout = gauss_layout,
             .set = scratch_sets[0],
             .framebuffer = *chain[base].framebuffer,
             .extent = chain[base].extent,
-            .push = {.crop_rect = full_crop, .params = {gauss_radius, 0.0f, 0.0f, 0.0f}},
+            .push = {.crop_rect = full_crop, .params = {sigma, 1.0f, 0.0f, 0.0f}},
         });
     }
 

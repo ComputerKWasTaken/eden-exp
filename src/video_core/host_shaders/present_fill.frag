@@ -27,7 +27,8 @@ layout (set = 1, binding = 0) uniform sampler2D blur_texture;
 //               applies this crop and the fill must apply it too, or it
 //               samples the stale/uninitialised surround.
 //   params:     x = mode (Settings::BackgroundFill value, 1..3 here),
-//               y = per-mode brightness, z = per-mode saturation,
+//               y = brightness base, z = saturation base — both always 1,
+//               so the tuning multipliers are the exact effective values,
 //               w = 1 when blur_texture holds a live fill-pipeline result.
 //   tuning:     user tuning as plain multipliers: x = blur strength,
 //               y = brightness, z = saturation, w unused.
