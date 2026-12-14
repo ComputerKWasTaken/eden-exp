@@ -683,8 +683,8 @@
     <string name="background_fill_blur_strength_description">How strongly the blurred fill modes blur the image</string>
     <string name="background_fill_blur_engine">Blur engine</string>
     <string name="background_fill_blur_engine_description">Which blur implementation the Blur and Edge fills use</string>
-    <string name="background_fill_blur_engine_classic">Classic</string>
-    <string name="background_fill_blur_engine_mip_lod">Mip-LOD</string>
+    <string name="background_fill_blur_engine_classic">Fast</string>
+    <string name="background_fill_blur_engine_mip_lod">Quality</string>
     <string name="background_fill_brightness">Fill brightness</string>
     <string name="background_fill_brightness_description">Brightness of the background fill relative to the game image</string>
     <string name="background_fill_saturation">Fill saturation</string>
