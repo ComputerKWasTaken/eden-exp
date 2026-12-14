@@ -1373,7 +1373,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         container,
                         IntSetting.BACKGROUND_FILL_BLUR,
                         minValue = 0,
-                        maxValue = 400,
+                        maxValue = 100,
                         units = "%"
                     )
                 }

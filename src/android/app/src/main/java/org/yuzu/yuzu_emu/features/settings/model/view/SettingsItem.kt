@@ -732,7 +732,7 @@ abstract class SettingsItem(
                     titleId = R.string.background_fill_blur_strength,
                     descriptionId = R.string.background_fill_blur_strength_description,
                     min = 0,
-                    max = 400,
+                    max = 100,
                     units = "%"
                 )
             )

@@ -466,7 +466,7 @@ struct Values {
     SwitchableSetting<int, true> background_fill_blur{linkage,
                                                       100,
                                                       0,
-                                                      400,
+                                                      100,
                                                       "background_fill_blur",
                                                       Category::Renderer,
                                                       Specialization::Scalar |
