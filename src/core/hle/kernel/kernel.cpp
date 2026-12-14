@@ -7,18 +7,16 @@
 #include <array>
 #include <atomic>
 #include <bitset>
+#include <chrono>
+#include <condition_variable>
 #include <functional>
 #include <memory>
 #include <thread>
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 #include <utility>
 
 #include "common/assert.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/thread.h"
-#include "common/thread_worker.h"
 #include "core/arm/arm_interface.h"
 #include "core/arm/exclusive_monitor.h"
 #include "core/core.h"
@@ -48,6 +46,10 @@
 #include "core/hle/service/server_manager.h"
 #include "core/hle/service/sm/sm.h"
 #include "core/memory.h"
+
+import common.alignment;
+import common.thread;
+import common.container;
 
 namespace Kernel {
 
@@ -231,8 +233,20 @@ struct KernelCore::Impl {
 
     void CloseServices() {
         // Ensures all servers gracefully shutdown.
-        std::scoped_lock lk{server_lock};
-        server_managers.clear();
+        {
+            std::scoped_lock lk{server_lock};
+            server_managers.clear();
+        }
+
+        // Wait for the service functions to return. They may still own objects after their
+        // server has stopped (e.g. AM's WindowSystem holds the application process), and those
+        // are only released if the function finishes before the cores are shut down.
+        std::unique_lock lk{service_function_lock};
+        if (!service_function_cv.wait_for(lk, std::chrono::seconds(5),
+                                          [this] { return num_service_functions == 0; })) {
+            LOG_WARNING(Kernel, "{} service functions did not return on shutdown",
+                        num_service_functions);
+        }
     }
 
     void InitializePhysicalCores() {
@@ -817,6 +831,10 @@ struct KernelCore::Impl {
     ::Common::unordered_set<KAutoObject*> registered_in_use_objects;
 
     std::mutex server_lock;
+
+    std::mutex service_function_lock;
+    std::condition_variable service_function_cv;
+    size_t num_service_functions{};
     std::vector<std::unique_ptr<Service::ServerManager>> server_managers;
 
     std::array<std::optional<Kernel::PhysicalCore>, Core::Hardware::NUM_CPU_CORES> cores;
@@ -1144,8 +1162,23 @@ void KernelCore::RunOnGuestCoreProcess(std::string&& process_name, std::function
 
     // Initialize the thread.
     KThread* thread = KThread::Create(*this);
+    {
+        std::scoped_lock lk{impl->service_function_lock};
+        impl->num_service_functions++;
+    }
+    auto wrapped_func = [this, _func = std::move(func)] {
+        _func();
+
+        std::scoped_lock lk{impl->service_function_lock};
+        impl->num_service_functions--;
+        impl->service_function_cv.notify_all();
+    };
+    SCOPE_EXIT {
+        // Running the thread opens its own reference, so close the one from Create.
+        thread->Close(*this);
+    };
     ASSERT(R_SUCCEEDED(KThread::InitializeServiceThread(
-        System(), thread, std::move(func), ServiceThreadPriority, ServiceThreadCore, process)));
+        System(), thread, std::move(wrapped_func), ServiceThreadPriority, ServiceThreadCore, process)));
 
     // Commit the thread reservation.
     thread_reservation.Commit();
