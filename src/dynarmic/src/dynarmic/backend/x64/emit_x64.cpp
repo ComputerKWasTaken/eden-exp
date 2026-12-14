@@ -13,9 +13,6 @@
 #include "common/assert.h"
 #include <boost/variant/detail/apply_visitor_binary.hpp>
 #include "dynarmic/mcl/bit.hpp"
-#include "common/common_types.h"
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 
 #include "dynarmic/backend/x64/block_of_code.h"
 #include "dynarmic/backend/x64/nzcv_util.h"
@@ -25,6 +22,9 @@
 #include "dynarmic/ir/basic_block.h"
 #include "dynarmic/ir/microinstruction.h"
 #include "dynarmic/ir/opcodes.h"
+
+import common.types;
+import common.container;
 
 // TODO: Have ARM flags in host flags and not have them use up GPR registers unless necessary.
 // TODO: Actually implement that proper instruction selector you've always wanted to sweetheart.
@@ -358,8 +358,14 @@ EmitX64::BlockDescriptor EmitX64::RegisterBlock(const IR::LocationDescriptor& de
 }
 
 void EmitX64::Patch(const IR::LocationDescriptor& target_desc, CodePtr target_code_ptr) {
+    // (find, not operator[]: a block nothing jumps to yet needs no entry, and the flat map
+    // keeps each entry's whole PatchInformation inline, empty or not)
+    const auto it = patch_information.find(target_desc);
+    if (it == patch_information.end()) {
+        return;
+    }
     const CodePtr save_code_ptr = code.getCurr();
-    const PatchInformation& patch_info = patch_information[target_desc];
+    const PatchInformation& patch_info = it->second;
 
     for (CodePtr location : patch_info.jg) {
         code.SetCodePtr(location);

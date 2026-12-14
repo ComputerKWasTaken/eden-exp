@@ -16,8 +16,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 #include <boost/container/stable_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
@@ -28,6 +26,8 @@
 #include "dynarmic/common/fp/fpcr.h"
 #include "dynarmic/ir/location_descriptor.h"
 #include "dynarmic/ir/terminal.h"
+
+import common.container;
 
 namespace Dynarmic::IR {
 class Block;
@@ -117,10 +117,12 @@ public:
 
     // Patching
     struct PatchInformation {
-        boost::container::small_vector<CodePtr, 4> jg; //4*8=32
-        boost::container::small_vector<CodePtr, 4> jz; //4*8=32
-        boost::container::small_vector<CodePtr, 4> jmp; //4*8=32
-        boost::container::small_vector<CodePtr, 4> mov_rcx; //4*8=32
+        // One site inline each: most targets are jumped to from one place, and the flat map
+        // stores every entry inline (four sites each made it 224 bytes: ~1 GB in TotK)
+        boost::container::small_vector<CodePtr, 1> jg;
+        boost::container::small_vector<CodePtr, 1> jz;
+        boost::container::small_vector<CodePtr, 1> jmp;
+        boost::container::small_vector<CodePtr, 1> mov_rcx;
     };
     void Patch(const IR::LocationDescriptor& target_desc, CodePtr target_code_ptr);
     virtual void Unpatch(const IR::LocationDescriptor& target_desc);
