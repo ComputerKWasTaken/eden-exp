@@ -1113,6 +1113,13 @@ std::optional<FramebufferTextureInfo> RasterizerVulkan::AccelerateDisplay(
     info.image_view = image_view->Handle(Shader::TextureType::Color2D);
     info.width = image_view->size.width;
     info.height = image_view->size.height;
+    const u32 depth_candidate =
+        static_cast<u32>(Settings::values.post_depth_candidate.GetValue());
+    if (auto* depth_view =
+            texture_cache.FindPairedDepthView(image_view->image_id, depth_candidate)) {
+        info.depth_image = depth_view->ImageHandle();
+        info.depth_image_view = depth_view->DepthView();
+    }
     info.scaled_width = scaled ? resolution.ScaleUp(info.width) : info.width;
     info.scaled_height = scaled ? resolution.ScaleUp(info.height) : info.height;
     return info;

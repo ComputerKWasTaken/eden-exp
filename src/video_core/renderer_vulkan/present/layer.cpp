@@ -128,7 +128,10 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
 
 #ifdef HAS_RESHADE
     if (post_process.has_value()) {
-        post_process->Draw(device, scheduler, image_index, &source_image, &source_image_view);
+        const VkImageView depth_view =
+            texture_info ? texture_info->depth_image_view : VK_NULL_HANDLE;
+        post_process->Draw(device, scheduler, image_index, &source_image, &source_image_view,
+                           depth_view);
     }
 #endif
 

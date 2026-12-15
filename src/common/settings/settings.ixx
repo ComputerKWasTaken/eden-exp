@@ -573,6 +573,20 @@ struct Values {
                                                 true,
                                                 true};
 
+    // Which depth buffer the post-processing chain receives: 0 picks the best
+    // scoring candidate automatically, 1..8 force the candidate with that rank
+    // in the same scoring. Exists so a wrong auto-pick can be corrected live
+    // while a game is running.
+    SwitchableSetting<int, true> post_depth_candidate{linkage,
+                                                      0,
+                                                      0,
+                                                      8,
+                                                      "post_depth_candidate",
+                                                      Category::Renderer,
+                                                      Specialization::Countable,
+                                                      true,
+                                                      true};
+
     SwitchableSetting<bool> frame_gen{linkage, false, "frame_gen", Category::Renderer,
                                       Specialization::Default, true, false};
 

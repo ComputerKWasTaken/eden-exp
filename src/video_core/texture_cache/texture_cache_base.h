@@ -163,6 +163,15 @@ public:
     /// Get the imageview from the graphics descriptor table in the specified index
     [[nodiscard]] ImageView& GetImageView(u32 index) noexcept;
 
+    /// Pick the depth buffer that most likely holds the scene depth for the
+    /// given color image, scored the way ReShade's generic depth add-on picks:
+    /// an exact binding record first, then resolution and aspect match against
+    /// the color image, then recency of binding and of last GPU write. With
+    /// candidate_index 0 the best scoring candidate wins; 1..N force the
+    /// candidate with that rank instead. Returns nullptr when no depth buffer
+    /// has been bound with a color buffer yet.
+    [[nodiscard]] ImageView* FindPairedDepthView(ImageId color_image_id, u32 candidate_index = 0);
+
     /// Mark an image as modified from the GPU
     void MarkModification(ImageId id) noexcept;
 
@@ -423,6 +432,7 @@ private:
 
     bool ImageCanRescale(ImageBase& image);
     void InvalidateScale(Image& image);
+    void ForgetDepthPairings(std::span<const ImageViewId> image_view_ids, ImageId image_id);
     bool ScaleUp(Image& image);
     bool ScaleDown(Image& image);
     u64 GetScaledImageSizeBytes(const ImageBase& image);
@@ -439,6 +449,16 @@ private:
     std::deque<TextureCacheGPUMap> gpu_page_table_storage;
 
     RenderTargets render_targets;
+    /// Depth buffer last bound alongside each color buffer, keyed by color image,
+    /// plus the most recent depth buffer overall. Recorded by UpdateRenderTargets
+    /// and invalidated wherever the referenced images or views are destroyed,
+    /// mirroring how render_targets references are kept consistent.
+    std::unordered_map<ImageId, ImageViewId> depth_pairings;
+    ImageViewId last_depth_buffer_id{};
+    /// Serial of the last binding that recorded each depth buffer, and the
+    /// running serial itself. Gives candidate scoring a recency signal.
+    std::unordered_map<ImageViewId, u64> depth_pairing_serials;
+    u64 depth_pairing_serial = 0;
     u64 render_targets_serial = 0;
     u32 rt_active_mask = 0;
     std::array<ImageId, 8> rt_image_id{};

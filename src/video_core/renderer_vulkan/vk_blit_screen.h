@@ -41,6 +41,9 @@ struct FramebufferTextureInfo {
     u32 height{};
     u32 scaled_width{};
     u32 scaled_height{};
+    /// Depth buffer paired with this framebuffer's contents, when one is known
+    VkImage depth_image{};
+    VkImageView depth_image_view{};
 };
 
 class BlitScreen {

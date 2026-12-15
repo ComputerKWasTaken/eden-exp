@@ -409,6 +409,7 @@ bool PostProcessChain::BuildEffects(const Device& device, MemoryAllocator& alloc
                 continue;
             }
             if (texture.semantic == "DEPTH") {
+                out.is_depth = true;
                 effect.textures.push_back(std::move(out));
                 continue;
             }
@@ -793,6 +794,8 @@ void PostProcessChain::UpdateDescriptors(const Device& device, Effect& effect, P
                 const Texture& texture = effect.textures[sampler.texture_index];
                 if (texture.is_backbuffer) {
                     view = backbuffer_view;
+                } else if (texture.is_depth && m_depth_view != VK_NULL_HANDLE) {
+                    view = m_depth_view;
                 } else if (texture.view) {
                     view = *texture.view;
                 }
@@ -826,10 +829,13 @@ void PostProcessChain::UpdateDescriptors(const Device& device, Effect& effect, P
 }
 
 void PostProcessChain::Draw(const Device& device, Scheduler& scheduler, size_t image_index,
-                            VkImage* inout_image, VkImageView* inout_image_view) {
+                            VkImage* inout_image, VkImageView* inout_image_view,
+                            VkImageView depth_image_view) {
     if (m_effects.empty()) {
         return;
     }
+
+    m_depth_view = depth_image_view;
 
     PrepareImages(device, scheduler);
 

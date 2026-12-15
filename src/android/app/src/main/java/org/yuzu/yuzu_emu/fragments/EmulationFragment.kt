@@ -1430,6 +1430,14 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 )
             }
 
+            quickSettings.addSliderSetting(
+                R.string.post_depth_candidate,
+                container,
+                IntSetting.POST_DEPTH_CANDIDATE,
+                minValue = 0,
+                maxValue = 8
+            )
+
             quickSettings.addPostProcessing(container) {
                 addQuickSettings()
             }

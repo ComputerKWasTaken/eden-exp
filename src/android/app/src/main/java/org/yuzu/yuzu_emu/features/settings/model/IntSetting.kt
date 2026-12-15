@@ -36,6 +36,7 @@ enum class IntSetting(override val key: String) : AbstractIntSetting {
     BACKGROUND_FILL_SATURATION("background_fill_saturation"),
     BACKGROUND_FILL_EDGE_FADE("background_fill_edge_fade"),
     BACKGROUND_FILL_MOTION_SMOOTHING("background_fill_motion_smoothing"),
+    POST_DEPTH_CANDIDATE("post_depth_candidate"),
 
     RENDERER_DYNA_STATE("dyna_state"),
     DMA_ACCURACY("dma_accuracy"),

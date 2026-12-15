@@ -796,6 +796,15 @@ abstract class SettingsItem(
                 )
             )
             put(
+                SliderSetting(
+                    IntSetting.POST_DEPTH_CANDIDATE,
+                    titleId = R.string.post_depth_candidate,
+                    descriptionId = R.string.post_depth_candidate_description,
+                    min = 0,
+                    max = 8
+                )
+            )
+            put(
                 SingleChoiceSetting(
                     IntSetting.VERTICAL_ALIGNMENT,
                     titleId = R.string.vertical_alignment,

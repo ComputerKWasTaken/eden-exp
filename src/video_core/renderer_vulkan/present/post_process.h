@@ -26,7 +26,7 @@ public:
     ~PostProcessChain();
 
     void Draw(const Device& device, Scheduler& scheduler, size_t image_index, VkImage* inout_image,
-              VkImageView* inout_image_view);
+              VkImageView* inout_image_view, VkImageView depth_image_view = VK_NULL_HANDLE);
 
     bool Empty() const;
 
@@ -65,6 +65,7 @@ private:
         VkExtent2D extent{};
         VkFormat format{};
         bool is_backbuffer{};
+        bool is_depth{};
     };
 
     struct Sampler {
@@ -131,6 +132,10 @@ private:
     vk::Sampler m_fallback_sampler{};
     vk::Image m_fallback_image{};
     vk::ImageView m_fallback_view{};
+
+    /// Depth view of the frame being presented, bound in place of the fallback
+    /// for DEPTH-semantic textures. Null when no paired depth is available.
+    VkImageView m_depth_view{};
 
     std::chrono::steady_clock::time_point m_start{};
     std::chrono::steady_clock::time_point m_previous{};

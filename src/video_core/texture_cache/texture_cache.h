@@ -527,6 +527,22 @@ void TextureCache<P>::UpdateRenderTargets(bool is_clear) {
         ++render_targets_serial;
     }
 
+    // Remember which depth buffer was bound with each color buffer, so the
+    // present path can later pair a presented framebuffer with the depth that
+    // was rendered against its contents. Depth-less bindings do not overwrite
+    // an existing pairing: a final composite pass into a surface must not erase
+    // the scene pairing recorded when the scene itself was drawn.
+    if (depth_buffer_id) {
+        for (size_t index = 0; index < NUM_RT; ++index) {
+            const ImageViewId color_buffer_id = render_targets.color_buffer_ids[index];
+            if (color_buffer_id) {
+                depth_pairings[slot_image_views[color_buffer_id].image_id] = depth_buffer_id;
+            }
+        }
+        last_depth_buffer_id = depth_buffer_id;
+        depth_pairing_serials[depth_buffer_id] = ++depth_pairing_serial;
+    }
+
     flags[Dirty::DepthBiasGlobal] = true;
 }
 
@@ -887,6 +903,98 @@ std::pair<typename P::ImageView*, bool> TextureCache<P>::TryFindFramebufferImage
     }
 
     return {};
+}
+
+template <class P>
+typename P::ImageView* TextureCache<P>::FindPairedDepthView(ImageId color_image_id,
+                                                            u32 candidate_index) {
+    // The candidate set is every depth buffer still recorded as bound with a
+    // color buffer, plus the most recent depth binding overall.
+    boost::container::small_vector<ImageViewId, 8> candidates;
+    const auto add_candidate = [&candidates](ImageViewId id) {
+        if (id && std::ranges::find(candidates, id) == candidates.end()) {
+            candidates.push_back(id);
+        }
+    };
+    for (const auto& [color_id, depth_id] : depth_pairings) {
+        add_candidate(depth_id);
+    }
+    add_candidate(last_depth_buffer_id);
+    if (candidates.empty()) {
+        return nullptr;
+    }
+
+    const ImageBase& color_image = slot_images[color_image_id];
+    u64 freshest_modification = 0;
+    for (const ImageViewId depth_id : candidates) {
+        const ImageBase& depth_image = slot_images[slot_image_views[depth_id].image_id];
+        freshest_modification = (std::max)(freshest_modification, depth_image.modification_tick);
+    }
+
+    // Scoring follows ReShade's generic depth heuristic, adapted to the
+    // signals this cache actually tracks. Per-buffer draw and vertex counts
+    // are not among them, so binding recency and write recency stand in.
+    const auto score = [&](ImageViewId depth_id) {
+        const ImageView& depth_view = slot_image_views[depth_id];
+        const ImageBase& depth_image = slot_images[depth_view.image_id];
+        s64 value = 0;
+        // An exact record of this depth bound against the presented color
+        // buffer is the strongest signal available.
+        if (const auto it = depth_pairings.find(color_image_id);
+            it != depth_pairings.end() && it->second == depth_id) {
+            value += 1000;
+        }
+        // The scene depth is rendered at the resolution of the frame it
+        // belongs to, or at least at the same aspect when the game renders
+        // internally at a different scale.
+        if (depth_view.size.width == color_image.info.size.width &&
+            depth_view.size.height == color_image.info.size.height) {
+            value += 100;
+        } else if (static_cast<u64>(depth_view.size.width) * color_image.info.size.height ==
+                   static_cast<u64>(depth_view.size.height) * color_image.info.size.width) {
+            value += 40;
+        }
+        // Recency: the depth bound most recently for a scene pass, and the
+        // one the GPU wrote most recently, are the likeliest candidates.
+        if (const auto it = depth_pairing_serials.find(depth_id);
+            it != depth_pairing_serials.end()) {
+            const u64 age = depth_pairing_serial - it->second;
+            value += static_cast<s64>(20 - (std::min)(age, u64{20}));
+        }
+        if (depth_image.modification_tick == freshest_modification) {
+            value += 10;
+        }
+        return value;
+    };
+
+    boost::container::small_vector<std::pair<s64, ImageViewId>, 8> ranked;
+    for (const ImageViewId depth_id : candidates) {
+        ranked.emplace_back(score(depth_id), depth_id);
+    }
+    std::ranges::sort(ranked, [](const auto& lhs, const auto& rhs) {
+        return lhs.first > rhs.first;
+    });
+
+    const size_t rank = candidate_index == 0
+                            ? 0
+                            : (std::min)(static_cast<size_t>(candidate_index - 1),
+                                         ranked.size() - 1);
+    return &slot_image_views[ranked[rank].second];
+}
+
+template <class P>
+void TextureCache<P>::ForgetDepthPairings(std::span<const ImageViewId> image_view_ids,
+                                          ImageId image_id) {
+    std::erase_if(depth_pairings, [&](const auto& pairing) {
+        return pairing.first == image_id ||
+               std::ranges::find(image_view_ids, pairing.second) != image_view_ids.end();
+    });
+    std::erase_if(depth_pairing_serials, [&](const auto& serial) {
+        return std::ranges::find(image_view_ids, serial.first) != image_view_ids.end();
+    });
+    if (std::ranges::find(image_view_ids, last_depth_buffer_id) != image_view_ids.end()) {
+        last_depth_buffer_id = ImageViewId{};
+    }
 }
 
 template <class P>
@@ -1343,6 +1451,7 @@ void TextureCache<P>::InvalidateScale(Image& image) {
             render_targets.depth_buffer_id = ImageViewId{};
         }
     }
+    ForgetDepthPairings(image_view_ids, ImageId{});
     RemoveImageViewReferences(image_view_ids);
     RemoveFramebuffers(image_view_ids);
     for (const ImageViewId image_view_id : image_view_ids) {
@@ -2434,6 +2543,7 @@ void TextureCache<P>::DeleteImage(ImageId image_id, bool immediate_delete) {
             render_targets.depth_buffer_id = ImageViewId{};
         }
     }
+    ForgetDepthPairings(image_view_ids, image_id);
     RemoveImageViewReferences(image_view_ids);
     RemoveFramebuffers(image_view_ids);
 

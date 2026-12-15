@@ -351,6 +351,8 @@
     <string name="install_gpu_driver_description">Install alternative drivers for potentially better performance or accuracy</string>
     <string name="post_processing">Post-Processing Effects</string>
     <string name="post_processing_description">ReShade FX effects applied after rendering</string>
+    <string name="post_depth_candidate">Depth buffer candidate</string>
+    <string name="post_depth_candidate_description">Which depth buffer post-processing effects receive. 0 picks the best match automatically; 1 to 8 force a ranked candidate when the automatic pick is wrong, such as for the Stereo 3D effect.</string>
     <string name="post_processing_per_game_description">Configure the effect chain for this game</string>
     <string name="post_processing_add">Add effect</string>
     <string name="post_processing_remove">Remove</string>

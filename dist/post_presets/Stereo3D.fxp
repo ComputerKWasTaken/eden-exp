@@ -1,0 +1,3 @@
+name=Stereo 3D
+description=Turns the picture into a side-by-side stereo pair using the game's depth buffer. View it cross-eyed, or swap the eyes in the effect settings for a phone headset. Depth direction and strength vary per game; the Reverse Depth toggle and Depth Curve slider are there to tame that.
+chain=StereoSBS.fx|StereoSBS|
