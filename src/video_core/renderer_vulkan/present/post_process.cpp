@@ -392,6 +392,7 @@ bool PostProcessChain::BuildEffects(const Device& device, MemoryAllocator& alloc
         Effect effect;
         effect.entry_index = entry_index;
         effect.file = entry.file;
+        effect.is_stereo = entry.file == "StereoSBS.fx";
         effect.uniform_size = module.total_uniform_size;
         for (const auto& [name, words] : compiled.entry_points) {
             effect.shaders.emplace(name, CreateWrappedShaderModule(device, words));
@@ -850,6 +851,14 @@ void PostProcessChain::Draw(const Device& device, Scheduler& scheduler, size_t i
     u32 slot = 0;
 
     for (auto& effect : m_effects) {
+        // StereoSBS renders natively in the present pass, which reads the
+        // chain entry's values itself; running its fx pass here as well
+        // would squeeze a second pair inside the game frame, upstream of
+        // the background fill.
+        if (effect.is_stereo) {
+            continue;
+        }
+
         UpdateUniforms(effect, image_index, delta_seconds);
 
         for (size_t pass_index = 0; pass_index < effect.passes.size(); ++pass_index) {

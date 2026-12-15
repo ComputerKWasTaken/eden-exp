@@ -1,6 +1,16 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+// StereoSBS is the settings definition for the renderer's native stereo
+// present pass (present_stereo.frag): on the Vulkan renderer the chain
+// carries this entry for its uniform values only and skips the fx pass
+// below. Running the effect as an fx pass squeezed the pair into the game
+// frame, upstream of the background fill, whose edge sampling then tore the
+// pair apart; the native pass instead lays the pair across the full window
+// with the fill stood down. The shader below is kept as the reference
+// implementation of the maths (and for any renderer without the native
+// pass); the two must agree on the uniform names, defaults and ranges.
+
 texture BackBufferTex : COLOR;
 sampler BackBuffer { Texture = BackBufferTex; };
 
@@ -85,7 +95,7 @@ float4 PS_StereoSBS(float4 pos : SV_Position, float2 uv : TEXCOORD) : SV_Target
 
 technique StereoSBS <
     ui_label = "Stereo SBS";
-    ui_tooltip = "Side-by-side stereo from the game's depth buffer: the frame is reprojected per eye, giving real depth when viewed cross-eyed or in a phone headset.";
+    ui_tooltip = "Side-by-side stereo from the game's depth buffer: the frame is reprojected per eye across the full screen width, giving real depth when viewed cross-eyed or in a phone headset. While it is on, the background fill is bypassed: the pair uses the margins itself.";
 >
 {
     pass

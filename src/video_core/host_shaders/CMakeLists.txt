@@ -62,6 +62,7 @@ set(SHADER_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/present_zero_tangent.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_bspline.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_mitchell.frag
+    ${CMAKE_CURRENT_SOURCE_DIR}/present_stereo.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_gaussian.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_lanczos.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/present_spline1.frag

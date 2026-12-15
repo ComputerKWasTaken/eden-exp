@@ -59,4 +59,19 @@ struct FillPushConstants {
 
 static_assert(sizeof(FillPushConstants) == 96, "Fill push constants must be 96 bytes");
 
+// Push constants for the native stereo pass (present_stereo.frag), which
+// composites the StereoSBS eye pair across the full window when that effect
+// is in the active post chain. crop_rect holds layer 0's crop in texture UV
+// space (xy = top-left, zw = bottom-right), params holds the effect's
+// Separation, Convergence and Depth Curve uniforms plus w = 1 when a paired
+// depth buffer is bound, and flags holds the Reverse Depth, Swap Eyes and
+// Debug: Show Depth booleans as 0.0 / 1.0 (w unused).
+struct StereoPushConstants {
+    std::array<f32, 4> crop_rect;
+    std::array<f32, 4> params;
+    std::array<f32, 4> flags;
+};
+
+static_assert(sizeof(StereoPushConstants) == 48, "Stereo push constants must be 48 bytes");
+
 } // namespace Vulkan

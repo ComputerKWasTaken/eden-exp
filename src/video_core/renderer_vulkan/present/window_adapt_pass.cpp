@@ -10,6 +10,7 @@
 #include "video_core/framebuffer_config.h"
 #include "video_core/host_shaders/present_fill_frag_spv.h"
 #include "video_core/host_shaders/present_fill_vert_spv.h"
+#include "video_core/host_shaders/present_stereo_frag_spv.h"
 #include "video_core/host_shaders/vulkan_present_frag_spv.h"
 #include "video_core/host_shaders/vulkan_present_vert_spv.h"
 #include "video_core/renderer_vulkan/present/fill_colour.h"
@@ -49,6 +50,7 @@ WindowAdaptPass::WindowAdaptPass(const Device& device, MemoryAllocator& memory_a
     overlay_pipeline = CreateWrappedCoverageBlendingPipeline(
         device, render_pass, pipeline_layout, std::tie(vertex_shader, overlay_shader));
     CreateFillPipeline(device);
+    CreateStereoPipeline(device);
 }
 
 WindowAdaptPass::~WindowAdaptPass() = default;
@@ -82,7 +84,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     const bool has_margin = layout.screen.left > 0 || layout.screen.top > 0 ||
                             layout.screen.right < layout.width ||
                             layout.screen.bottom < layout.height;
-    const bool draw_fill =
+    bool draw_fill =
         fill_mode != Settings::BackgroundFill::Off && layer_count > 0 && has_margin;
     FillPushConstants fill_push{};
     {
@@ -111,6 +113,8 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     }
     const VkPipelineLayout fill_graphics_layout{*fill_pipeline_layout};
     const VkPipeline fill_graphics_pipeline{*fill_pipeline};
+    const VkPipelineLayout stereo_graphics_layout{*stereo_pipeline_layout};
+    const VkPipeline stereo_graphics_pipeline{*stereo_pipeline};
 
     auto layer_it = layers.begin();
     for (size_t i = 0; i < layer_count; i++) {
@@ -130,6 +134,17 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         layer_it->ConfigureDraw(device, &push_constants[i], &descriptor_sets[i], rasterizer, *sampler,
                                 image_index, configs[i], layout);
         layer_it++;
+    }
+
+    // StereoSBS coordination: when the stereo effect is in the active chain,
+    // this pass composites the eye pair itself, across the full window (see
+    // present_stereo.frag), and the background fill stands down for the
+    // frame. The pair leaves no margins to fill, and the fill must never
+    // sample the pair as a flat frame — its edge smearing is what tore the
+    // fx-chain version of the effect apart.
+    const bool stereo_active = layer_count > 0 && layers.front().IsStereoActive();
+    if (stereo_active) {
+        draw_fill = false;
     }
 
     VkDescriptorSet fill_blur_set{};
@@ -249,6 +264,40 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     } else {
         fill_history_live = false;
         fill_colour_history_live = false;
+    }
+
+    // The stereo pass's descriptor sets and push constants, settled now that
+    // layer 0's ConfigureDraw has run: set 0 is layer 0's present image, set
+    // 1 the depth paired with it (the present image stands in as a dummy
+    // when no depth was paired, with params.w telling the shader so). Both
+    // go through the fill sampler, like the fill's own sets.
+    StereoPushConstants stereo_push{};
+    VkDescriptorSet stereo_image_set{};
+    VkDescriptorSet stereo_depth_set{};
+    if (stereo_active) {
+        const auto& layer0 = layers.front();
+        const auto& crop = layer0.GetCropRect();
+        const auto& params = layer0.GetStereoParams();
+        const VkImageView depth_view = layer0.GetPresentDepthView();
+        const bool has_depth = depth_view != VK_NULL_HANDLE;
+        stereo_push.crop_rect = {crop.left, crop.top, crop.right, crop.bottom};
+        stereo_push.params = {params.separation, params.convergence, params.depth_curve,
+                              has_depth ? 1.0f : 0.0f};
+        stereo_push.flags = {params.reverse_depth ? 1.0f : 0.0f, params.swap_eyes ? 1.0f : 0.0f,
+                             params.debug_depth ? 1.0f : 0.0f, 0.0f};
+
+        stereo_image_set = stereo_image_sets[image_index % stereo_image_sets.size()];
+        std::vector<VkDescriptorImageInfo> stereo_image_infos;
+        const std::vector stereo_image_updates{CreateWriteDescriptorSet(
+            stereo_image_infos, *fill_sampler, layer0.GetPresentImageView(), stereo_image_set, 0)};
+        device.GetLogical().UpdateDescriptorSets(stereo_image_updates, {});
+
+        stereo_depth_set = stereo_depth_sets[image_index % stereo_depth_sets.size()];
+        std::vector<VkDescriptorImageInfo> stereo_depth_infos;
+        const std::vector stereo_depth_updates{CreateWriteDescriptorSet(
+            stereo_depth_infos, *fill_sampler,
+            has_depth ? depth_view : layer0.GetPresentImageView(), stereo_depth_set, 0)};
+        device.GetLogical().UpdateDescriptorSets(stereo_depth_updates, {});
     }
 
     // The overlay panels (see common/overlay_panels.ixx): one more quad each, straight-alpha,
@@ -407,7 +456,21 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             cmdbuf.Draw(4, 1, 0, 0);
         }
 
+        if (stereo_active) {
+            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, stereo_graphics_pipeline);
+            cmdbuf.PushConstants(stereo_graphics_layout, VK_SHADER_STAGE_FRAGMENT_BIT,
+                                 stereo_push);
+            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, stereo_graphics_layout, 0,
+                                      std::array{stereo_image_set, stereo_depth_set}, {});
+            cmdbuf.Draw(4, 1, 0, 0);
+        }
+
         for (size_t i = 0; i < layer_count; i++) {
+            // The stereo quad above already drew layer 0 across the full
+            // window; its own quad would paint the flat frame over the pair.
+            if (stereo_active && i == 0) {
+                continue;
+            }
             cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[i]);
             cmdbuf.PushConstants(graphics_pipeline_layout, VK_SHADER_STAGE_VERTEX_BIT,
                                  push_constants[i]);
@@ -508,6 +571,41 @@ void WindowAdaptPass::CreateFillPipeline(const Device& device) {
     });
     fill_pipeline = CreateWrappedPipeline(device, render_pass, fill_pipeline_layout,
                                           std::tie(fill_vertex_shader, fill_fragment_shader));
+}
+
+void WindowAdaptPass::CreateStereoPipeline(const Device& device) {
+    // The stereo quad reuses the fill's fullscreen vertex shader: window UV
+    // from the vertex index alone, no vertex push constants.
+    stereo_vertex_shader = BuildShader(device, PRESENT_FILL_VERT_SPV);
+    stereo_fragment_shader = BuildShader(device, PRESENT_STEREO_FRAG_SPV);
+
+    stereo_depth_set_layout = CreateWrappedDescriptorSetLayout(
+        device, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
+    stereo_image_pool = CreateWrappedDescriptorPool(device, 8, 8);
+    const std::vector image_layouts(8, *descriptor_set_layout);
+    stereo_image_sets = CreateWrappedDescriptorSets(stereo_image_pool, image_layouts);
+    stereo_depth_pool = CreateWrappedDescriptorPool(device, 8, 8);
+    const std::vector depth_layouts(8, *stereo_depth_set_layout);
+    stereo_depth_sets = CreateWrappedDescriptorSets(stereo_depth_pool, depth_layouts);
+
+    const VkPushConstantRange range{
+        .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+        .offset = 0,
+        .size = sizeof(StereoPushConstants),
+    };
+
+    const std::array set_layouts{*descriptor_set_layout, *stereo_depth_set_layout};
+    stereo_pipeline_layout = device.GetLogical().CreatePipelineLayout(VkPipelineLayoutCreateInfo{
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
+        .pNext = nullptr,
+        .flags = 0,
+        .setLayoutCount = static_cast<u32>(set_layouts.size()),
+        .pSetLayouts = set_layouts.data(),
+        .pushConstantRangeCount = 1,
+        .pPushConstantRanges = &range,
+    });
+    stereo_pipeline = CreateWrappedPipeline(device, render_pass, stereo_pipeline_layout,
+                                            std::tie(stereo_vertex_shader, stereo_fragment_shader));
 }
 
 void WindowAdaptPass::CreatePipelines(const Device& device) {

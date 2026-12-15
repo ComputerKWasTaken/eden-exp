@@ -109,6 +109,10 @@ private:
         vk::DescriptorSets uniform_sets{};
         size_t backbuffer_pass_count{};
         u32 backbuffer_slots{1};
+        /// StereoSBS is carried by the chain for its settings only: the
+        /// present pass renders it natively (present_stereo.frag), so Draw
+        /// skips its fx passes.
+        bool is_stereo{};
     };
 
     struct FrameImages {

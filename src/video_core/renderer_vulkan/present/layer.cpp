@@ -157,6 +157,8 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
     this->crop_rect = crop_rect;
     present_image = source_image;
     present_image_view = source_image_view;
+    present_depth_view = texture_info ? texture_info->depth_image_view : VK_NULL_HANDLE;
+    RefreshStereoParams(is_applet);
 
     SetMatrixData(device, *out_push_constants, layout);
     SetVertexData(device, *out_push_constants, layout, crop_rect);
@@ -283,6 +285,36 @@ void Layer::SetPostProcessPass(const Device& device, bool is_applet) {
     }
 }
 #endif
+
+void Layer::RefreshStereoParams(bool is_applet) {
+    stereo_params = {};
+#ifdef HAS_RESHADE
+    // Same gate as the post chain itself: no stereo for applets or while
+    // post-processing is disabled, and no chain means no carrier for the
+    // effect's settings.
+    if (is_applet || !post_process.has_value()) {
+        return;
+    }
+    const auto snapshot = VideoCore::FxChain::Instance().Snapshot();
+    for (const auto& entry : snapshot.entries) {
+        if (entry.file != "StereoSBS.fx") {
+            continue;
+        }
+        stereo_params.active = true;
+        const auto value = [&entry](const char* name, f32 fallback) {
+            const auto it = entry.values.find(name);
+            return it != entry.values.end() ? it->second[0] : fallback;
+        };
+        stereo_params.separation = value("Separation", 0.02f);
+        stereo_params.convergence = value("Convergence", 0.0f);
+        stereo_params.depth_curve = value("DepthCurve", 1.0f);
+        stereo_params.reverse_depth = value("ReverseDepth", 0.0f) != 0.0f;
+        stereo_params.swap_eyes = value("SwapEyes", 0.0f) != 0.0f;
+        stereo_params.debug_depth = value("DebugDepth", 0.0f) != 0.0f;
+        break;
+    }
+#endif
+}
 
 void Layer::ReleaseRawImages() {
     for (const u64 tick : resource_ticks) {

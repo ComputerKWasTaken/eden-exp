@@ -70,6 +70,35 @@ public:
         return present_image_view;
     }
 
+    // StereoSBS state for the native stereo present pass: whether the effect
+    // is in the active post chain, and the uniform values its chain entry
+    // carries (defaults mirror StereoSBS.fx). When active, WindowAdaptPass
+    // composites the eye pair across the full window itself and stands the
+    // background fill down; the fx pass in the chain is skipped.
+    struct StereoParams {
+        bool active{};
+        f32 separation{0.02f};
+        f32 convergence{0.0f};
+        f32 depth_curve{1.0f};
+        bool reverse_depth{};
+        bool swap_eyes{};
+        bool debug_depth{};
+    };
+
+    bool IsStereoActive() const {
+        return stereo_params.active;
+    }
+    const StereoParams& GetStereoParams() const {
+        return stereo_params;
+    }
+
+    // The depth view paired with the presented frame — the same view the
+    // post chain's DEPTH semantic receives — or VK_NULL_HANDLE when the
+    // frame has none.
+    VkImageView GetPresentDepthView() const {
+        return present_depth_view;
+    }
+
 private:
     void CreateDescriptorPool(const Device& device);
     void CreateDescriptorSets(const Device& device, VkDescriptorSetLayout layout);
@@ -81,6 +110,7 @@ private:
 #ifdef HAS_RESHADE
     void SetPostProcessPass(const Device& device, bool is_applet);
 #endif
+    void RefreshStereoParams(bool is_applet);
     void ReleaseRawImages();
 
     u64 CalculateBufferSize(const Tegra::FramebufferConfig& framebuffer) const;
@@ -120,6 +150,8 @@ private:
     Common::Rectangle<f32> crop_rect{0.0f, 0.0f, 1.0f, 1.0f};
     VkImage present_image{};
     VkImageView present_image_view{};
+    VkImageView present_depth_view{};
+    StereoParams stereo_params{};
 };
 
 } // namespace Vulkan

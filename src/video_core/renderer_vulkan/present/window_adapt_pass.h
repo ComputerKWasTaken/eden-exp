@@ -54,6 +54,7 @@ private:
     void CreateRenderPass(const Device& device, VkFormat frame_format);
     void CreatePipelines(const Device& device);
     void CreateFillPipeline(const Device& device);
+    void CreateStereoPipeline(const Device& device);
 
     MemoryAllocator& memory_allocator;
 
@@ -118,6 +119,23 @@ private:
     vk::Sampler fill_mip_sampler;
     vk::DescriptorPool fill_image_pool;
     vk::DescriptorSets fill_image_sets;
+
+    // The native stereo pass's own pipeline and layout (present_stereo
+    // shader): when StereoSBS is in the active post chain, one fullscreen
+    // quad composites the eye pair across the whole window in place of the
+    // fill quad and layer 0's quad. Set 0 is layer 0's present image, set 1
+    // the depth paired with it; both are sampled through the fill sampler
+    // (bilinear, CLAMP_TO_EDGE), never a layer's own set. Sets are kept per
+    // swapchain image, like the fill's.
+    vk::ShaderModule stereo_vertex_shader;
+    vk::ShaderModule stereo_fragment_shader;
+    vk::PipelineLayout stereo_pipeline_layout;
+    vk::Pipeline stereo_pipeline;
+    vk::DescriptorSetLayout stereo_depth_set_layout;
+    vk::DescriptorPool stereo_image_pool;
+    vk::DescriptorSets stereo_image_sets;
+    vk::DescriptorPool stereo_depth_pool;
+    vk::DescriptorSets stereo_depth_sets;
 
     // The overlay panels (common/overlay_panels.ixx): a straight-alpha quad each, composited on
     // top of the layers, for both the accelerated and the unaccelerated present paths.
